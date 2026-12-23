@@ -1,6 +1,6 @@
 // Run the compiled physics and track geometry with graphics disconnected.
 const fs=require('fs'),vm=require('vm');
-const read=p=>fs.readFileSync(require('path').join(__dirname,'..',p),'utf8');
+const read=p=>fs.readFileSync(require('path').join(__dirname,'..','game',p),'utf8');
 let code=read('arcade.html').split('<script type="module">')[1].split('</script>')[0];
 const patch=read('realism.js');
 const edits=eval(patch.slice(patch.indexOf('const edits = ')+14,patch.indexOf('\n\nasync function load')).trim().replace(/;$/,''));
@@ -9,8 +9,8 @@ const ai=code.slice(code.indexOf('const{clamp:Qs,damp:qi,smoothstep:Ps}'),code.i
 const header=code.slice(0,code.indexOf('class pr extends rt'));
 const physics=code.slice(code.indexOf('const Wr=2.23694'),code.indexOf('const bB="rollingstart.speedUnit"'));
 const circuit=code.slice(code.indexOf('class Rl{'),code.indexOf('buildMeshes(){this.buildSkyAndGround()'))+'buildMeshes(){}}';
-const draft=require('../drafting.js');
-const racecraft=require('../ai-racecraft.js');
+const draft=require('../game/drafting.js');
+const racecraft=require('../game/ai-racecraft.js');
 const ctx={Tl:()=>null,console,window:{},self:{},performance,RollingDraft:draft,RollingRacecraft:racecraft,localStorage:{getItem:()=>null},document:{createElement:()=>({relList:{supports:()=>true}})}};
 vm.createContext(ctx);vm.runInContext(header+';'+physics+';'+circuit+';'+ai+';globalThis.api={Rl,Zc,el,Vec:N,Group:zt,raceWearProfile,raceGrip,raceSpeed,raceCornerSpeed,driftQuality,tireFailure,vehicleSpeed,level(x){realism=x}}',ctx);
 const api=ctx.api;

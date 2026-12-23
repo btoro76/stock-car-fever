@@ -1,10 +1,10 @@
 const assert=require('node:assert/strict');
 const {api,makePack}=require('./race-fixture.cjs');
-const {RaceResults}=require('../race-results.js');
-const draft=require('../drafting.js');
-const track=require('../tour.js').circuit(api,api.Rl.prototype,'golden');
+const {RaceResults}=require('../game/race-results.js');
+const draft=require('../game/drafting.js');
+const track=require('../game/tour.js').circuit(api,api.Rl.prototype,'golden');
 const pack=makePack(track),cars=pack.cars;
-const {newSeason,qualify,recordRace,placeGrid,benchmarkRivals}=require('../season.js');
+const {newSeason,qualify,recordRace,placeGrid,benchmarkRivals}=require('../game/season.js');
 const laps=5,dt=1/60;
 let start;
 for(const level of [0,.65,1]){

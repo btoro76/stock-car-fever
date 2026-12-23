@@ -1,7 +1,7 @@
 // Exercise the real Three.js meshes, player and interpolation without a WebGL context.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-const {trackSelector}=require('../ironworks.js');
+const path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..','game',p),'utf8');
+const {trackSelector}=require('../game/ironworks.js');
 let s=read('arcade.html').split('<script type="module">')[1].split('</script>')[0];
 const patch=read('realism.js'),edits=eval(patch.slice(patch.indexOf('const edits = ')+14,patch.indexOf('\n\nasync function load')).trim().replace(/;$/,''));
 for(const [before,after] of edits){
@@ -21,7 +21,7 @@ const {Rl,Zc,T,setLevel}=ctx.test;
 const park=Object.create(Rl.prototype);park.group=new T.Group();
 const scene=new T.Group(),sun={color:new T.Color(0xfffdda)},game={scene,track:park,daylight:{sun}};
 scene.add(park.group);
-const {tour}=require('../tour.js'),select=trackSelector(game,T);
+const {tour}=require('../game/tour.js'),select=trackSelector(game,T);
 // Compare flying laps with the same line and steering controller. A brief brake
 // tap starts the drift, with a 4-3-4 shift for manual. Never force a slip state.
 function hotLap(t,level,transmission,drift,throttle=1){
@@ -219,7 +219,7 @@ for(const [id,course] of Object.entries(tour)){
       const asset=m.userData.asset;
       assert(asset&&m.material.map.name==='Golden sponsor: '+asset);
       assert.equal(m.material.map.userData.asset,'assets/sponsors/'+asset);
-      const buf=fs.readFileSync(path.join(__dirname,'..','assets','sponsors',asset));
+      const buf=fs.readFileSync(path.join(__dirname,'..','game','assets','sponsors',asset));
       assert(buf.length>25000&&buf.toString('ascii',0,4)==='RIFF'&&buf.toString('ascii',8,12)==='WEBP');
       if(m.userData.legacyMount)continue;
       const sign=t.commercialSigns.find(v=>v.asset===asset);
@@ -307,7 +307,7 @@ for(const [id,course] of Object.entries(tour)){
       const asset=m.userData.asset,basename=asset.split('/').at(-1);
       assert.equal(asset,'assets/sponsors/'+basename);assert(expected.has(basename));
       assert.equal(m.material.map.userData.asset,asset);
-      const bytes=fs.readFileSync(path.join(__dirname,'..',asset));
+      const bytes=fs.readFileSync(path.join(__dirname,'..','game',asset));
       assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
       assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),expected.get(basename));
       const inv=t.silverCommercialInventory.find(q=>q.id===id);
@@ -367,7 +367,7 @@ for(const [id,course] of Object.entries(tour)){
       const asset=m.userData.asset,basename=asset.split('/').at(-1);
       assert.equal(asset,'assets/sponsors/'+basename);assert(expected.has(basename));
       assert.equal(m.material.map.userData.asset,asset);
-      const bytes=fs.readFileSync(path.join(__dirname,'..',asset));
+      const bytes=fs.readFileSync(path.join(__dirname,'..','game',asset));
       assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
       assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),expected.get(basename));
       const inv=t.blackwaterCommercialInventory.find(q=>q.id===id);
@@ -390,7 +390,7 @@ for(const [id,course] of Object.entries(tour)){
   }
   checkClearance(t);
   if(id==='golden')checkGoldenLandscape(t);
-  const guide=require('../guide.js').racingLine(T,t);
+  const guide=require('../game/guide.js').racingLine(T,t);
   scene.add(guide.mesh);
   for(const s of [-5,0,120,t.totalLength-1]){
     guide.draw({s,speed:86},.85);
@@ -513,7 +513,7 @@ select(false);assert.equal(game.track,park);assert.equal(scene.children.length,1
       querySelector(selector){if(!nodes.has(selector))nodes.set(selector,el());return nodes.get(selector)},
       remove(){}};
   };
-  const {LapTelemetry}=require('../lap-telemetry.js');
+  const {LapTelemetry}=require('../game/lap-telemetry.js');
   const context={v:(o,k,p)=>o[k]=p,localStorage:storage,realism:.5,Gr:t=>t+'s',yi:()=>'MPH',lr:mps=>mps*2.23694,
     RollingLapTelemetry:LapTelemetry,document:{getElementById:el,createElement:el,querySelector:el,querySelectorAll:()=>[]}};
   vm.runInNewContext(s.slice(s.indexOf('class dc{'),s.indexOf('const Xc=`<svg'))+';globalThis.timing=new dc()',context);

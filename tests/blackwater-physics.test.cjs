@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const {api,makePack}=require('./race-fixture.cjs');
 const {makeTrack,configureRacecraft,getDrivers}=require('./competition-runner.cjs');
-const {racecraftPaceFor}=require('../ai-racecraft.js');
-const drafting=require('../drafting.js');
+const {racecraftPaceFor}=require('../game/ai-racecraft.js');
+const drafting=require('../game/drafting.js');
 const MPH=2.23694,dt=1/60;
 
 function blackwater(){

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {LapTelemetry,tireWearPercent,vehicleDamagePercent} from '../lap-telemetry.js';
+import {LapTelemetry,tireWearPercent,vehicleDamagePercent} from '../game/lap-telemetry.js';
 
 function car(speed,wear=0,damage=0){
   return {speed,raceWear:{wear},crash:{vehicleDamage:damage}};

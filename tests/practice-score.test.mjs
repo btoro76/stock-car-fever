@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {schedule} from '../season.js';
-import {practicePlans,practiceLapScore,practiceRecordKey,newPracticeScore,addPracticeLap,finishPracticeScore} from '../practice-score.js';
+import {schedule} from '../game/season.js';
+import {practicePlans,practiceLapScore,practiceRecordKey,newPracticeScore,addPracticeLap,finishPracticeScore} from '../game/practice-score.js';
 
 test('all 14 venues have a qualifying target and three to six scored laps',()=>{
   assert.deepEqual(Object.keys(practicePlans).sort(),[...new Set(schedule.map(round=>round.track))].sort());

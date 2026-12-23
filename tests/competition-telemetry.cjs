@@ -1,6 +1,6 @@
 // Measurements for deterministic competition runs. All distances are race
 // progress in metres and times use the simulation clock at the green flag.
-const {crossingTime}=require('../race-results.js');
+const {crossingTime}=require('../game/race-results.js');
 
 const PLAYER=39;
 const ids=Array.from({length:40},(_,id)=>id);

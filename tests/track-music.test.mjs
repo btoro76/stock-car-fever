@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {schedule} from '../season.js';
-import {trackMusic} from '../assets/music/catalog.js';
-import {circuitMusic, createRaceMusicLoader} from '../track-music.js';
+import {schedule} from '../game/season.js';
+import {trackMusic} from '../game/assets/music/catalog.js';
+import {circuitMusic, createRaceMusicLoader} from '../game/track-music.js';
 
 const deferred = () => {
   let resolve, reject;
@@ -22,7 +22,7 @@ test('every career circuit selects its own 120-second song asset', () => {
     assert.equal(track.loopStart, 0);
     assert.equal(track.loopEnd, 120);
     assert(track.title);
-    assert(readFileSync(new URL(`../assets/music/${track.file}`, import.meta.url)).length > 0);
+    assert(readFileSync(new URL(`../game/assets/music/${track.file}`, import.meta.url)).length > 0);
     assert.equal(circuitMusic({id}), track);
   }
   assert.equal(circuitMusic({ironworks:true}), trackMusic.iron);
@@ -91,8 +91,8 @@ test('changing venues aborts an obsolete download without loading its fallback',
 });
 
 test('real race audio starts only the current selection and retains looping, music level and final lap pitch', async () => {
-  let source = readFileSync(new URL('../arcade.html', import.meta.url), 'utf8');
-  const patch = readFileSync(new URL('../realism.js', import.meta.url), 'utf8');
+  let source = readFileSync(new URL('../game/arcade.html', import.meta.url), 'utf8');
+  const patch = readFileSync(new URL('../game/realism.js', import.meta.url), 'utf8');
   const edits = eval(patch.slice(patch.indexOf('const edits = ')+14,patch.indexOf('\n\nasync function load')).trim().replace(/;$/,''));
   for (const [before,after] of edits.filter(([before]) => before.includes('startBGM') || before.startsWith('this.finalLap=!1,'))) {
     assert.equal(source.split(before).length, 2);

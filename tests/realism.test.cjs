@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const original=fs.readFileSync(require("path").join(__dirname,"../arcade.html"),'utf8');
-const patch=fs.readFileSync(require("path").join(__dirname,"../realism.js"),'utf8');
+const original=fs.readFileSync(require("path").join(__dirname,"../game/arcade.html"),'utf8');
+const patch=fs.readFileSync(require("path").join(__dirname,"../game/realism.js"),'utf8');
 const edits=eval(patch.slice(patch.indexOf('const edits = ')+14,patch.indexOf('\n\nasync function load')).trim().replace(/;$/,''));
 let changed=original;
 for(const [before,after] of edits){assert.equal(changed.split(before).length,2,before);changed=changed.replace(before,()=>after)}
@@ -15,7 +15,7 @@ function load(s,patched){
  assert(aiStart>=0&&aiEnd>aiStart);
  const ai=s.slice(aiStart,aiEnd)+'syncCarVisual(){}}';
  const script=prefix+';\n'+physics+';\nconst Tl=()=>null;'+track+';\n'+ai+';\n globalThis.test={Zc,Rl,el,'+(patched?'setRealism(v){realism=v},realCurveSpeed,realCurveDemand,realRivalBase,raceWearProfile,advanceRaceWear,raceGrip,raceSpeed,raceCornerSpeed,racePower,rivalRacePace':'setRealism(){}')+'};';
- const ctx={console,RollingDraft:require('../drafting.js'),RollingRacecraft:require('../ai-racecraft.js'),document:{createElement(){return{relList:{supports(){return true}}}}},window:{},self:{},performance,localStorage:{getItem(){return null}},Al:Array(39).fill({}),ZB:()=>({root:{},damage:{reset(){}}})};
+ const ctx={console,RollingDraft:require('../game/drafting.js'),RollingRacecraft:require('../game/ai-racecraft.js'),document:{createElement(){return{relList:{supports(){return true}}}}},window:{},self:{},performance,localStorage:{getItem(){return null}},Al:Array(39).fill({}),ZB:()=>({root:{},damage:{reset(){}}})};
  vm.createContext(ctx);vm.runInContext(script,ctx);
  return ctx.test;
 }
@@ -54,7 +54,7 @@ for(const level of [.25,.5,1]){
 // Drive the patched player update on a flat straight, with a lead car at a
 // controlled gap. Check the actual fourth-gear speed, not just the bonus table.
 {
- const draft=require('../drafting.js');
+ const draft=require('../game/drafting.js');
  const flat=Object.create(track);flat.sampleAt=()=>({...straight,bank:0,curvature:0});
  for(const [level,tow,boost,duration] of [[0,6,16,2.5],[.5,4.5,13,2],[1,3.5,10,1.5]]){
   after.setRealism(level);
@@ -120,7 +120,7 @@ function fieldPace(api,level,withWear=false,withDraft=withWear){
  Object.assign(pack,{cars,count,tow:new Float64Array(count),lateralSpeed:new Float64Array(count),slowing:new Array(count),contactTimer:new Float64Array(count),variation:0,incidentAt:Infinity,skid:-1,mistake:-1,syncCarVisual(){}});
  pack.resetForRollingStart(track,.5);
  let passes=0;
- if(withDraft)for(const c of cars)c.draftRun=require('../drafting.js').create(level,c.id);
+ if(withDraft)for(const c of cars)c.draftRun=require('../game/drafting.js').create(level,c.id);
  if(withWear)for(const c of cars)c.raceWear=api.raceWearProfile(123456,c.id,level,track.totalLength,8);
  const player=new api.Zc();player.resetForRollingStart(track,'MT');player.lateral=100;player.speed=85;
  const start=cars.map(car=>car.totalDistance);
@@ -159,7 +159,7 @@ for(const level of [.25,.5,.75,1]){
 
 // Qualifying benchmarks use real AI behavior and the actual track, not random lap times.
 (async()=>{
- const {benchmarkRivals}=await import('../season.js');
+ const {benchmarkRivals}=await import('../game/season.js');
  const order=JSON.parse(original.match(/OQ=(\[[0-9,]+\])/)[1]);
  const pack=Object.create(after.el.prototype);
  pack.cars=order.map((rank,id)=>({id,baseMaxSpeed:79+13.35*(rank/(order.length-1))+(id%4-1.5)*.55}));
@@ -214,7 +214,7 @@ for(const level of [.25,.5,.75,1]){
 }
 
 (async()=>{
- const {RaceResults,crossingTime}=await import('../race-results.js');
+ const {RaceResults,crossingTime}=await import('../game/race-results.js');
  assert.equal(crossingTime(98,102,100,10,1),10.5);
  after.setRealism(1);
  const pack=Object.create(after.el.prototype),damage={reset(){},contact(){}};
@@ -228,7 +228,7 @@ for(const level of [.25,.5,.75,1]){
  const game={player,aiPack:pack,track,totalRaceTime:140};
  const result=new RaceResults(game);result.start();
  result.beforeStep();cars[0].totalDistance=line+1;player.totalDistance=line+2;result.afterStep(.1,140);
- for(const c of cars)c.draftRun=require('../drafting.js').create(1,c.id);
+ for(const c of cars)c.draftRun=require('../game/drafting.js').create(1,c.id);
  const positions=cars.map(c=>c.totalDistance);
  const states=JSON.stringify(cars.map(c=>c.draftRun));
  const rows=result.finish(false);
@@ -246,7 +246,7 @@ for(const level of [.25,.5,.75,1]){
  const start=changed.indexOf('const oldRaceTitle=realismGame.returnToTitle');
  const end=changed.indexOf('return oldRaceTitle()};',start)+'return oldRaceTitle()};'.length;
  const game={player:{totalLaps:8,startHotLap(){}},aiPack:{cars:Array.from({length:39},(_,id)=>({id}))},season:{session:()=>({mode:'Race'})},hud:{clearHotLap(){}},track,phase:'countdown',returnToTitle(){}};
- const ctx={realismGame:game,realism:0,slipstream:require('../drafting.js'),raceWearProfile:after.raceWearProfile,document:{body:{classList:{remove(){},toggle(){}}}}};
+ const ctx={realismGame:game,realism:0,slipstream:require('../game/drafting.js'),raceWearProfile:after.raceWearProfile,document:{body:{classList:{remove(){},toggle(){}}}}};
  vm.runInNewContext(changed.slice(start,end),ctx);
  for(const level of [0,.2,.25,1]){
   ctx.realism=level;

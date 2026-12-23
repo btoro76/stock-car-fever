@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict');
 const {api,makePack}=require('./race-fixture.cjs');
-const {RaceResults}=require('../race-results.js');
-const draft=require('../drafting.js');
-const {benchmarkRivals}=require('../season.js');
-const track=require('../ironworks.js').oval(api,api.Rl.prototype);
+const {RaceResults}=require('../game/race-results.js');
+const draft=require('../game/drafting.js');
+const {benchmarkRivals}=require('../game/season.js');
+const track=require('../game/ironworks.js').oval(api,api.Rl.prototype);
 const pack=makePack(track),cars=pack.cars;
 for(const level of [0,.65,1]){
  api.level(level);

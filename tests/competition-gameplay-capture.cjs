@@ -4,9 +4,9 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
-const {schedule,STORAGE,newSeason}=require('../season.js');
-const {pace}=require('../settings.js');
-const {racecraftPaceFor}=require('../ai-racecraft.js');
+const {schedule,STORAGE,newSeason}=require('../game/season.js');
+const {pace}=require('../game/settings.js');
+const {racecraftPaceFor}=require('../game/ai-racecraft.js');
 const {chromium}=require(path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
 
 const root=path.resolve(__dirname,'..'),origin='http://localhost:8879';
@@ -63,7 +63,7 @@ async function main(){
       const relative=decodeURIComponent(url.pathname).replace(/^\//,'')||'index.html',file=path.resolve(root,relative);
       if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404});
       let body=fs.readFileSync(file);
-      if(relative==='realism.js'){
+      if(relative==='game/realism.js'){
         let code=body.toString('utf8');
         const anchor='const realismGame=new Jl;';
         assert.equal(code.split(anchor).length,2,'Missing game exposure hook');

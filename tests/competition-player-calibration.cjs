@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {api}=require('./race-fixture.cjs');
 const {makeTrack}=require('./competition-runner.cjs');
 const {createSkillDriver}=require('./competition-skill-driver.cjs');
-const {schedule}=require('../season.js');
+const {schedule}=require('../game/season.js');
 
 function soloCalibration(track,drive,realism=.65){
   api.level(realism);

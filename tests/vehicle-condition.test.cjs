@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {api}=require('./race-fixture.cjs');
-const {vehicleDamagePercent}=require('../lap-telemetry.js');
+const {vehicleDamagePercent}=require('../game/lap-telemetry.js');
 
 test('vehicle damage counts only successful wreck launches and survives recovery and pit resets',()=>{
   const car=new api.Zc();

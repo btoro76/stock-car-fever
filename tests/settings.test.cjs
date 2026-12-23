@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict');
 const {api,makePack}=require('./race-fixture.cjs');
-const draft=require('../drafting.js');
-const {pace,preferences}=require('../settings.js');
-const {offset,action}=require('../guide.js');
-const {benchmarkRivals}=require('../season.js');
+const draft=require('../game/drafting.js');
+const {pace,preferences}=require('../game/settings.js');
+const {offset,action}=require('../game/guide.js');
+const {benchmarkRivals}=require('../game/season.js');
 const saved={line:'On',mode:'Touch',realism:85,difficulty:'Hard',transmission:'MT',draft:0,slingshot:150,shortRace:'Off'};
 assert.deepEqual(preferences({getItem:()=>JSON.stringify(saved)}),saved);
 assert.equal(preferences({getItem:()=>JSON.stringify({...saved,shortRace:'On'})}).shortRace,'On');
@@ -37,8 +37,8 @@ for(const id of [1,39]){
 }
 console.log('Preference validation and independent player / AI bonus settings passed');
 const park=new api.Rl();
-for(const [name,t] of [['parkway',park],['iron',require('../ironworks.js').oval(api,api.Rl.prototype)],
-    ...['golden','silver','black'].map(id=>[id,require('../tour.js').circuit(api,api.Rl.prototype,id)])]){
+for(const [name,t] of [['parkway',park],['iron',require('../game/ironworks.js').oval(api,api.Rl.prototype)],
+    ...['golden','silver','black'].map(id=>[id,require('../game/tour.js').circuit(api,api.Rl.prototype,id)])]){
   const cues=new Set();
   for(let s=0;s<t.totalLength;s+=.75){
     const x=offset(t,s);
@@ -64,7 +64,7 @@ for(const [name,scale] of Object.entries(pace)){
 // Exercise the compiled input reader with two fingers on the touch deck,
 // and the same reader with a standard gamepad and a keyboard.
 const fs=require('node:fs'),vm=require('node:vm');
-const read=p=>fs.readFileSync(require('node:path').join(__dirname,'..',p),'utf8');
+const read=p=>fs.readFileSync(require('node:path').join(__dirname,'..','game',p),'utf8');
 let src=read('arcade.html').split('<script type="module">')[1].split('</script>')[0];
 const patch=read('realism.js');
 const edits=eval(patch.slice(patch.indexOf('const edits = ')+14,patch.indexOf('\n\nasync function load')).trim().replace(/;$/,''));

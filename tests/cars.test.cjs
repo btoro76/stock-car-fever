@@ -4,19 +4,19 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const path=require('node:path');
 const read=file=>require('node:fs').readFileSync(path.join(__dirname,'..',file),'utf8');
-const engine=read('arcade.html').split('<script type="module">')[1].split('</script>')[0];
+const engine=read('game/arcade.html').split('<script type="module">')[1].split('</script>')[0];
 const {source}=require('./race-fixture.cjs');
 const builder=engine.slice(engine.indexOf('class wa{'),engine.indexOf('function fQ('));
 const uv=engine.slice(engine.indexOf('const $A='),engine.indexOf(',dA=',engine.indexOf('const $A=')));
 const ctx={v:(object,key,value)=>object[key]=value,
   kA:{lerp:(a,b,t)=>a+(b-a)*t,clamp:(v,l,h)=>Math.max(l,Math.min(h,v))}};
 vm.createContext(ctx);
-vm.runInContext(read('cars/body.js')+';'+uv+';'+builder+';wa.prototype.geometry=function(){return this}',ctx);
+vm.runInContext(read('game/cars/body.js')+';'+uv+';'+builder+';wa.prototype.geometry=function(){return this}',ctx);
 const {FeverCars,tl}=ctx;
 
 test('the same complete car library is wired into both game modes',()=>{
   assert.deepEqual(Object.keys(FeverCars.editions),['1','3','41','44']);
-  for(const html of [read('index.html'),read('arcade.html')]){
+  for(const html of [read('index.html'),read('game/arcade.html')]){
     const scripts=Array.from(html.matchAll(/src="\.\/cars\/([a-z]+)\.js/g),m=>m[1]);
     assert.deepEqual(scripts,['logos','liveries','paint','body']);
   }
@@ -28,8 +28,8 @@ test('the same complete car library is wired into both game modes',()=>{
 });
 
 test('40 unique cars, 22 team identities and two levels of detail per make',()=>{
-  const {drivers,teams,field}=require('../ui/roster.js');
-  vm.runInContext(read('cars/logos.js')+';'+read('cars/liveries.js'),ctx);
+  const {drivers,teams,field}=require('../game/ui/roster.js');
+  vm.runInContext(read('game/cars/logos.js')+';'+read('game/cars/liveries.js'),ctx);
   const {FeverLogos,FeverLiveries}=ctx;
   const cars=drivers.map(d=>({number:String(d.number),primary:'#123456'}));
   field(cars);

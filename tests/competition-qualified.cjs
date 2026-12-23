@@ -5,11 +5,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {api,makePack}=require('./race-fixture.cjs');
-const {pace}=require('../settings.js');
+const {pace}=require('../game/settings.js');
 const {createSkillDriver,skillProfiles}=require('./competition-skill-driver.cjs');
 const {runQualifier}=require('./competition-qualifying.cjs');
 const {runRace,getDrivers,makeTrack,configureRacecraft,csv,fileDigest}=require('./competition-runner.cjs');
-const {racecraftSettings,parkwayRacecraftSettings,parkwayPace}=require('../ai-racecraft.js');
+const {racecraftSettings,parkwayRacecraftSettings,parkwayPace}=require('../game/ai-racecraft.js');
 
 const REALISM=.65,PLAYER=39,ROUND=10;
 const pairs=Object.freeze({Easy:'Beginner',Normal:'Intermediate',Hard:'Advanced'});
@@ -130,8 +130,8 @@ function resultConfig(difficulties,driverSeed,raceSeed,aiMode='integrated',
   const config={track:'parkway',realism:REALISM,transmission:'AT',raceSeed,driverSeed,difficulties,
     pairing:pairs,profiles:skillProfiles,aiMode,aiSettings,paceFactors,draft:100,slingshot:100,qualifyingRound:ROUND,laps:8,simulationHz:60,
     continuationHz:30,sourceHashes:{}};
-  for(const file of ['arcade.html','realism.js','settings.js','race-results.js','drafting.js','season.js',
-    'ai-racecraft.js','ai-driver-profiles.js',
+  for(const file of ['game/arcade.html','game/realism.js','game/settings.js','game/race-results.js','game/drafting.js','game/season.js',
+    'game/ai-racecraft.js','game/ai-driver-profiles.js',
     'tests/race-fixture.cjs','tests/competition-runner.cjs','tests/competition-qualifying.cjs',
     'tests/competition-skill-driver.cjs','tests/competition-advanced-driver.cjs','tests/competition-telemetry.cjs','tests/competition-qualified.cjs']){
     config.sourceHashes[file]=fileDigest(file);

@@ -2,9 +2,9 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {api,makePack}=require('./race-fixture.cjs');
 const {makeTrack,getDrivers,configureRacecraft}=require('./competition-runner.cjs');
-const {schedule}=require('../season.js');
-const {packRacingVenue,planRival,resetRivalPlanning}=require('../ai-racecraft.js');
-const draft=require('../drafting.js');
+const {schedule}=require('../game/season.js');
+const {packRacingVenue,planRival,resetRivalPlanning}=require('../game/ai-racecraft.js');
+const draft=require('../game/drafting.js');
 
 const MPH=2.23694, level=.65, dt=1/120;
 const venues=[...new Set(schedule.map(event=>event.track))];

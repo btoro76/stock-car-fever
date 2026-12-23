@@ -1,9 +1,9 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {performanceVenues,trackPerformance}=require('../ai-track-performance.js');
-const {careerPerformance}=require('../ai-career-performance.js');
-const {CAREER_YEARS,driverPerformance,setCareerYear,racecraftPaceFor}=require('../ai-racecraft.js');
-const {schedule,benchmarkRivals,newSeason,qualify,readSeason}=require('../season.js');
+const {performanceVenues,trackPerformance}=require('../game/ai-track-performance.js');
+const {careerPerformance}=require('../game/ai-career-performance.js');
+const {CAREER_YEARS,driverPerformance,setCareerYear,racecraftPaceFor}=require('../game/ai-racecraft.js');
+const {schedule,benchmarkRivals,newSeason,qualify,readSeason}=require('../game/season.js');
 const {api,makePack}=require('./race-fixture.cjs');
 const {getDrivers,makeTrack,configureRacecraft}=require('./competition-runner.cjs');
 

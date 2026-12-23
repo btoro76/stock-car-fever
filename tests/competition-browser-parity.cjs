@@ -3,13 +3,13 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {schedule,STORAGE,newSeason}=require('../season.js');
+const {schedule,STORAGE,newSeason}=require('../game/season.js');
 const {api,makePack}=require('./race-fixture.cjs');
 const {runQualifier}=require('./competition-qualifying.cjs');
 const {createSkillDriver}=require('./competition-skill-driver.cjs');
 const {configureRacecraft,getDrivers,makeTrack}=require('./competition-runner.cjs');
-const {pace}=require('../settings.js');
-const {racecraftPaceFor}=require('../ai-racecraft.js');
+const {pace}=require('../game/settings.js');
+const {racecraftPaceFor}=require('../game/ai-racecraft.js');
 const runtime=path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const {chromium}=require(runtime);
 const root=path.resolve(__dirname,'..');
@@ -73,7 +73,7 @@ async function main(){
       const file=path.resolve(root,relative);
       if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404});
       let body=fs.readFileSync(file);
-      if(relative==='realism.js'){
+      if(relative==='game/realism.js'){
         const code=body.toString('utf8'),anchor='const realismGame=new Jl;';
         assert.equal(code.split(anchor).length,2,'Missing live game exposure hook');
         body=code.replace(anchor,'const realismGame=window.competitionGame=new Jl;');
@@ -102,7 +102,7 @@ async function main(){
     await page.locator('#season-continue').click();
     const qualification=await page.evaluate(async ({storageKey,round,venue})=>{
       const g=window.competitionGame,dt=1/60;
-      const seasonResource=performance.getEntriesByType('resource').find(entry=>new URL(entry.name).pathname==='/season.js');
+      const seasonResource=performance.getEntriesByType('resource').find(entry=>new URL(entry.name).pathname===new URL('./season.js',document.baseURI).pathname);
       if(!seasonResource)throw Error('Loaded Season module could not be located');
       const {benchmarkRivals}=await import(seasonResource.name);
       const drive=window.makeCompetitionDriver();

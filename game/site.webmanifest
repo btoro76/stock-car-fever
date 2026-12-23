@@ -1,7 +1,8 @@
 {
   "name": "Stock Car Fever",
   "short_name": "Stock Car Fever",
-  "start_url": "./",
+  "start_url": "../",
+  "scope": "../",
   "display": "standalone",
   "background_color": "#06163d",
   "theme_color": "#081e54",

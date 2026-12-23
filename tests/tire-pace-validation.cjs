@@ -3,7 +3,7 @@
 const {api}=require('./race-fixture.cjs');
 const {makeTrack}=require('./competition-runner.cjs');
 const {createSkillDriver}=require('./competition-skill-driver.cjs');
-const {schedule}=require('../season.js');
+const {schedule}=require('../game/season.js');
 const {writeFileSync}=require('node:fs');
 
 function fly(venue,wear){

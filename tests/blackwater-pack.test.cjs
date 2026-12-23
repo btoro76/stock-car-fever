@@ -5,7 +5,7 @@ const {getDrivers,makeTrack,configureRacecraft,runRace}=require('./competition-r
 const {runQualifier}=require('./competition-qualifying.cjs');
 const {createSkillDriver}=require('./competition-skill-driver.cjs');
 const {createCompetitionDriver}=require('./competition-driver.cjs');
-const {racecraftPaceFor}=require('../ai-racecraft.js');
+const {racecraftPaceFor}=require('../game/ai-racecraft.js');
 
 // A real earned grid and fixed-step 40-car race, using the same driver
 // controller before and after qualifying. These checks catch the v58 failure

@@ -2,10 +2,10 @@ const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const {api,makePack}=require('./race-fixture.cjs');
 const {getDrivers,makeTrack,configureRacecraft}=require('./competition-runner.cjs');
-const {placeGrid}=require('../season.js');
-const {createPitStop}=require('../season-pit.js');
-const {create}=require('../drafting.js');
-const {beginLaunchFrame,planRival,resetRivalPlanning,racecraftPaceFor}=require('../ai-racecraft.js');
+const {placeGrid}=require('../game/season.js');
+const {createPitStop}=require('../game/season-pit.js');
+const {create}=require('../game/drafting.js');
+const {beginLaunchFrame,planRival,resetRivalPlanning,racecraftPaceFor}=require('../game/ai-racecraft.js');
 
 const DT=1/60,MPH=2.23694,noop=()=>{};
 const clamp=(value,lo,hi)=>Math.max(lo,Math.min(hi,value));

@@ -3,12 +3,12 @@
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const {api,source}=require('./race-fixture.cjs');
-const {PLAYER,STORAGE,schedule,newSeason,readSeason,installSeason,benchmarkRivals,qualify}=require('../season.js');
-const {crossingTime}=require('../race-results.js');
-const draft=require('../drafting.js');
-const {raceDayTraits}=require('../ai-driver-profiles.js');
-const {localCourses}=require('../hot-laps.js');
-const hotLaps=localCourses(require('../ui/planned-courses.js'));
+const {PLAYER,STORAGE,schedule,newSeason,readSeason,installSeason,benchmarkRivals,qualify}=require('../game/season.js');
+const {crossingTime}=require('../game/race-results.js');
+const draft=require('../game/drafting.js');
+const {raceDayTraits}=require('../game/ai-driver-profiles.js');
+const {localCourses}=require('../game/hot-laps.js');
+const hotLaps=localCourses(require('../game/ui/planned-courses.js'));
 
 const DT=1/60;
 const noop=()=>{};

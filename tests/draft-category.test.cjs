@@ -3,10 +3,10 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const {api,makePack,source}=require('./race-fixture.cjs');
 const {makeTrack,getDrivers,configureRacecraft}=require('./competition-runner.cjs');
-const {schedule}=require('../season.js');
-const {raceDayTraits}=require('../ai-driver-profiles.js');
-const racecraft=require('../ai-racecraft.js');
-const draft=require('../drafting.js');
+const {schedule}=require('../game/season.js');
+const {raceDayTraits}=require('../game/ai-driver-profiles.js');
+const racecraft=require('../game/ai-racecraft.js');
+const draft=require('../game/drafting.js');
 
 const level=.75,dt=1/120,MPH=2.23694,noop=()=>{};
 const categoryMap={black:1,'hot-beach':1,'hot-pines':1,'hot-glacier':1,

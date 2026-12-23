@@ -559,7 +559,7 @@ globalThis.FeverMenus=(()=>{
 
   function single(game,units){
     install(game);
-    $('btn-track-practice').onclick=()=>location.assign('./index.html#practice');
+    $('btn-track-practice').onclick=()=>location.assign('../index.html#practice');
     const dialog=document.createElement('dialog');
     dialog.className='fever';dialog.id='race-settings';dialog.setAttribute('aria-labelledby','setup-title');
     dialog.innerHTML=`<div class="menu">${head('setup-title')}<div class="controls">

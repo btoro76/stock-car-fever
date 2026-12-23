@@ -2,8 +2,8 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {api,makePack}=require('./race-fixture.cjs');
 const {makeTrack,configureRacecraft,getDrivers}=require('./competition-runner.cjs');
-const {racecraftPaceFor}=require('../ai-racecraft.js');
-const {schedule}=require('../season.js');
+const {racecraftPaceFor}=require('../game/ai-racecraft.js');
+const {schedule}=require('../game/season.js');
 
 const venues=[...new Set(schedule.map(event=>event.track))];
 const drivers=getDrivers(),dt=1/60,MPH=2.23694;

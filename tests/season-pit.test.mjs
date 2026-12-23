@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {schedule,STORAGE,readSeason,newSeason} from '../season.js';
-import {createPitStop,gridOffset,pitPosition,rivalOrder} from '../season-pit.js';
-import {create as createDraft} from '../drafting.js';
+import {schedule,STORAGE,readSeason,newSeason} from '../game/season.js';
+import {createPitStop,gridOffset,pitPosition,rivalOrder} from '../game/season-pit.js';
+import {create as createDraft} from '../game/drafting.js';
 
 test('season distances and segment splits',()=>{
   assert.equal(schedule.length,21);

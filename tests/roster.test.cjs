@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const fs=require('node:fs');
 const path=require('node:path');
-const {drivers,teams,rivalries,field}=require('../ui/roster.js');
-const {driverStats,PLAYER,standings}=require('../season.js');
+const {drivers,teams,rivalries,field}=require('../game/ui/roster.js');
+const {driverStats,PLAYER,standings}=require('../game/season.js');
 
 test('40 fully described drivers share 22 teams, with a reciprocal rival outside each team',()=>{
   assert.equal(drivers.length,40);
@@ -34,7 +34,7 @@ test('40 fully described drivers share 22 teams, with a reciprocal rival outside
 
 test('both pages load the same field and keep the engine and saved grid order',()=>{
   const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
-  const arcade=read('arcade.html');
+  const arcade=read('game/arcade.html');
   for(const page of [arcade,read('index.html')]){
     assert.match(page,/ui\/roster\.js[^>]*><\/script>\s*<script src="\.\/ui\/profiles\.js[^>]*><\/script>\s*<script src="\.\/ui\/menus\.js/);
     assert(page.includes('ui/profiles.css'));

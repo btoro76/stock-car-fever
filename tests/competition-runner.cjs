@@ -7,17 +7,17 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const vm=require('node:vm');
 const {api,makePack,source}=require('./race-fixture.cjs');
-const {RaceResults}=require('../race-results.js');
-const {pace}=require('../settings.js');
-const {tour,circuit}=require('../tour.js');
-const {oval}=require('../ironworks.js');
-const {geometry,localCourses}=require('../hot-laps.js');
-const planned=require('../ui/planned-courses.js');
-const {field}=require('../ui/roster.js');
-const {placeGrid}=require('../season.js');
-const {driverTraits,raceDayTraits}=require('../ai-driver-profiles.js');
-const {enableSeasonRacecraft,racecraftPaceFor,seasonRacecraftSettings,setCareerYear,driverPerformance}=require('../ai-racecraft.js');
-const draft=require('../drafting.js');
+const {RaceResults}=require('../game/race-results.js');
+const {pace}=require('../game/settings.js');
+const {tour,circuit}=require('../game/tour.js');
+const {oval}=require('../game/ironworks.js');
+const {geometry,localCourses}=require('../game/hot-laps.js');
+const planned=require('../game/ui/planned-courses.js');
+const {field}=require('../game/ui/roster.js');
+const {placeGrid}=require('../game/season.js');
+const {driverTraits,raceDayTraits}=require('../game/ai-driver-profiles.js');
+const {enableSeasonRacecraft,racecraftPaceFor,seasonRacecraftSettings,setCareerYear,driverPerformance}=require('../game/ai-racecraft.js');
+const draft=require('../game/drafting.js');
 const {createCompetitionDriver}=require('./competition-driver.cjs');
 const {CompetitionTelemetry}=require('./competition-telemetry.cjs');
 
@@ -32,7 +32,7 @@ const Race=vm.runInNewContext('class Race{'+actualStep+';Race',{
 
 function getDrivers(){
   // Map the original paint-library order to the permanent driver roster.
-  const arcade=fs.readFileSync(path.join(root,'arcade.html'),'utf8');
+  const arcade=fs.readFileSync(path.join(root,'game','arcade.html'),'utf8');
   const paint=arcade.slice(arcade.indexOf('const PB='),arcade.indexOf(';class wa',arcade.indexOf('const PB=')));
   const [player,...cars]=Array.from(paint.matchAll(/number:"(\d+)",primary:"(#[\da-f]+)",secondary:"(#[\da-f]+)"/gi),
     ([,number,primary,secondary])=>({number,primary,secondary}));
@@ -287,7 +287,7 @@ function main(){
   const directory=path.resolve(root,options.out||'output/competition-tests/rear-grid-diagnostic-65');
   const config={protocol:'rear-grid-diagnostic',qualifying:false,track:trackId,difficulties,seeds,driverPolicy,realism:REALISM,transmission:'AT',draft:100,slingshot:100,
     simulationHz:60,continuationHz:30,passMinimumLeadMeters:2,passConfirmationSeconds:.5,sourceHashes:{}};
-  for(const file of ['arcade.html','realism.js','settings.js','race-results.js','drafting.js','season.js','tests/race-fixture.cjs','tests/competition-driver.cjs','tests/competition-runner.cjs','tests/competition-telemetry.cjs'])config.sourceHashes[file]=fileDigest(file);
+  for(const file of ['game/arcade.html','game/realism.js','game/settings.js','game/race-results.js','game/drafting.js','game/season.js','tests/race-fixture.cjs','tests/competition-driver.cjs','tests/competition-runner.cjs','tests/competition-telemetry.cjs'])config.sourceHashes[file]=fileDigest(file);
   if(driverPolicy==='draft')config.sourceHashes['tests/competition-driver-draft.cjs']=fileDigest('tests/competition-driver-draft.cjs');
   console.warn('Rear-grid diagnostic only. No qualifying session or qualified grid.');
   const drivers=getDrivers(),runs=[];

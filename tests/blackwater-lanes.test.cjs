@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const {api,makePack}=require('./race-fixture.cjs');
 const {makeTrack,getDrivers,configureRacecraft}=require('./competition-runner.cjs');
-const {create,scan,bonus,reset}=require('../drafting.js');
-const {resetRivalPlanning,planRival}=require('../ai-racecraft.js');
+const {create,scan,bonus,reset}=require('../game/drafting.js');
+const {resetRivalPlanning,planRival}=require('../game/ai-racecraft.js');
 
 const DT=1/60;
 
@@ -143,7 +143,7 @@ for(const venue of ['hot-beach','hot-pines']){
 }
 
 test('All integrated venues seed actual green flag lane and speed before their first plan',()=>{
-  const {schedule}=require('../season.js');
+  const {schedule}=require('../game/season.js');
   for(const venue of new Set(schedule.map(round=>round.track))){
     const {track}=makeTrack(venue);
     configureRacecraft(track,getDrivers(),4,'integrated',undefined,'Normal',123456,1);

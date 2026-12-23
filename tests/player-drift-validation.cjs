@@ -3,7 +3,7 @@
 const {api}=require('./race-fixture.cjs');
 const {makeTrack}=require('./competition-runner.cjs');
 const {createSkillDriver}=require('./competition-skill-driver.cjs');
-const {schedule}=require('../season.js');
+const {schedule}=require('../game/season.js');
 const fs=require('node:fs');
 const path=require('node:path');
 

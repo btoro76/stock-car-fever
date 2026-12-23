@@ -1,35 +1,51 @@
 // Node-only checks for the public pages and the shared five-track guide.
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
-const {resolve,dirname}=require('node:path');
-const {map,courses}=require('../ui/practice.js');
-const planned=require('../ui/planned-courses.js');
+const {resolve}=require('node:path');
+const vm=require('node:vm');
+const {map,courses}=require('../game/ui/practice.js');
+const planned=require('../game/ui/planned-courses.js');
 const read=file=>readFileSync(resolve(__dirname,'..',file));
 const name='Stock Car Fever';
+const project=new URL('https://btoro76.github.io/stock-car-fever/');
+const runtime=new URL('game/',project);
+const gameFile=file=>read('game/'+file);
+const index=read('index.html').toString();
+assert.match(index,/<base href="\.\/game\/">[\s\S]*?<link rel="icon"/);
+const legacy=read('arcade.html').toString();
+const previous=new URL('arcade.html?build=v68#practice',project);
+let destination;
+vm.runInNewContext(legacy.match(/<script>([^<]*)<\/script>/)[1],{URL,location:{href:previous.href,search:previous.search,hash:previous.hash,replace(url){destination=url.href}}});
+assert.equal(destination,new URL('game/arcade.html?build=v68#practice',project).href);
 
-for(const file of ['index.html','arcade.html']){
+for(const file of ['index.html','game/arcade.html']){
   const page=read(file).toString();
   assert.match(page,/<title>Stock Car Fever(?:[^<]*)<\/title>/,file);
   assert.doesNotMatch(page,/\brolling\s+start\b/i,file);
   assert.match(page,/src="\.\/ui\/screenshot\.js[^"]*".*?src="\.\/ui\/menus\.js/s);
   const links=Array.from(page.matchAll(/<link rel="(?:apple-touch-icon|icon)"[^>]*href="([^"]+)"/g),
-    ([,href])=>resolve(__dirname,'..',dirname(file),href));
+    ([,href])=>new URL(href,file==='index.html'?runtime:new URL(file,project)).href);
   for(const asset of ['favicon.svg','favicon.ico','favicon-16.png','favicon-32.png','apple-touch-icon.png']){
-    assert(links.includes(resolve(__dirname,'..',asset)),file+' needs '+asset);
+    assert(links.includes(new URL(asset,runtime).href),file+' needs '+asset);
+    assert(gameFile(asset).length>0);
   }
 }
 // Switching to a different circuit also sets the browser title.
-assert.doesNotMatch(read('ironworks.js').toString(),/document\.title\s*=.*rolling\s+start/i);
-const manifest=JSON.parse(read('site.webmanifest'));
+assert.doesNotMatch(gameFile('ironworks.js').toString(),/document\.title\s*=.*rolling\s+start/i);
+const manifest=JSON.parse(gameFile('site.webmanifest'));
+assert.match(index,/<link rel="manifest" href="\.\/site\.webmanifest">/);
+const manifestUrl=new URL('site.webmanifest',runtime);
+assert(!Object.hasOwn(manifest,'id'));
+for(const field of ['start_url','scope'])assert.equal(new URL(manifest[field],manifestUrl).href,project.href,field);
 assert.equal(manifest.name,name);
 assert.equal(manifest.short_name,name);
-assert(read('favicon.svg').includes('<title>'+name+'</title>'));
-const ico=read('favicon.ico');
+assert(gameFile('favicon.svg').includes('<title>'+name+'</title>'));
+const ico=gameFile('favicon.ico');
 assert.equal(ico.readUInt16LE(2),1);
 assert.deepEqual(Array.from({length:ico.readUInt16LE(4)},(_,i)=>ico[6+i*16]),[16,32,48]);
 for(const [file,size] of [['favicon-16.png',16],['favicon-32.png',32],['apple-touch-icon.png',180],
   ...manifest.icons.map(({src,sizes})=>[src,parseInt(sizes,10)])]){
-  const png=read(file);
+  const png=gameFile(file);
   assert.equal(png.toString('ascii',1,4),'PNG');
   assert.equal(png.readUInt32BE(16),size,file);
   assert.equal(png.readUInt32BE(20),size,file);
@@ -66,7 +82,7 @@ assert.equal(glacier.bankAt(1.75),glacier.bankAt(.75));
 assert.equal(new Set(courses.map(c=>c.pitch)).size,courses.length);
 for(const {key,length,sectors,pitch} of courses){
   assert.match(pitch,/^[^\r\n]+[.!?]$/,key);
-  assert(read('tracks/'+key+'.webp').length>0);
+  assert(gameFile('tracks/'+key+'.webp').length>0);
   assert.equal(sectors.length,8,key);
   let distance=0;
   for(const {start,end,name,tip,detail,line,pin:[x,y]} of sectors){

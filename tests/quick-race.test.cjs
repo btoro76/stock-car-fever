@@ -2,9 +2,9 @@
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const {api,makePack,source}=require('./race-fixture.cjs');
-const {RaceResults}=require('../race-results.js');
-const {tour,circuit}=require('../tour.js');
-const draft=require('../drafting.js');
+const {RaceResults}=require('../game/race-results.js');
+const {tour,circuit}=require('../game/tour.js');
+const draft=require('../game/drafting.js');
 assert.doesNotMatch(source,/raceTimer|TIME EXTENSION|low-time|timeLeft|this\.finishRace\(!0\)/);
 const step=source.slice(source.lastIndexOf('step(A){if(this.phase'),source.indexOf('const realismGame=new Jl;'));
 const Race=vm.runInNewContext('class Race{'+step+';Race',{slipstream:draft,kA:{clamp:(x,a,b)=>Math.max(a,Math.min(x,b))}});

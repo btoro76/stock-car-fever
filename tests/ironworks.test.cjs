@@ -1,7 +1,7 @@
 // Exercise the real Three.js meshes, player and interpolation without a WebGL context.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-const {buildIronworks,trackSelector}=require('../ironworks.js');
+const path=require('node:path'),read=p=>fs.readFileSync(path.join(__dirname,'..','game',p),'utf8');
+const {buildIronworks,trackSelector}=require('../game/ironworks.js');
 let s=read('arcade.html').split('<script type="module">')[1].split('</script>')[0];
 const patch=read('realism.js'),edits=eval(patch.slice(patch.indexOf('const edits = ')+14,patch.indexOf('\n\nasync function load')).trim().replace(/;$/,''));
 for(const [before,after] of edits){

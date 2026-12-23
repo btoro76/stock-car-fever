@@ -3,8 +3,8 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
-const {schedule}=require('../season.js');
-const {racecraftPaceFor}=require('../ai-racecraft.js');
+const {schedule}=require('../game/season.js');
+const {racecraftPaceFor}=require('../game/ai-racecraft.js');
 const {api,makePack}=require('./race-fixture.cjs');
 const {getDrivers,makeTrack,configureRacecraft,runRace}=require('./competition-runner.cjs');
 const {runQualifier}=require('./competition-qualifying.cjs');

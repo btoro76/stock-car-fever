@@ -2,10 +2,10 @@ const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const {api,makePack}=require('./race-fixture.cjs');
 const {getDrivers,makeTrack,configureRacecraft}=require('./competition-runner.cjs');
-const {driverTraits,raceDayTraits,neutralDriverTraits}=require('../ai-driver-profiles.js');
-const {create}=require('../drafting.js');
-const {planRival,resetRivalPlanning,racecraftSettings,driverPaceMultiplier,racecraftPaceFor,rivalCornerPace}=require('../ai-racecraft.js');
-const {schedule}=require('../season.js');
+const {driverTraits,raceDayTraits,neutralDriverTraits}=require('../game/ai-driver-profiles.js');
+const {create}=require('../game/drafting.js');
+const {planRival,resetRivalPlanning,racecraftSettings,driverPaceMultiplier,racecraftPaceFor,rivalCornerPace}=require('../game/ai-racecraft.js');
+const {schedule}=require('../game/season.js');
 
 test('each venue keeps ordered difficulty pace and supports geometry-limited corner speed',()=>{
   const drivers=getDrivers();

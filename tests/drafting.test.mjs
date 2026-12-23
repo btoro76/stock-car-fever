@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import * as draft from '../drafting.js';
+import * as draft from '../game/drafting.js';
 
 function scenario(rate=120) {
   const driver={s:995,lateral:0,speed:82};

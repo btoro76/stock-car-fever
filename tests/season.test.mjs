@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {PLAYER,newSeason,newTestSeason,qualify,qualifyTestSeason,recordRace,standings,readSeason,readTestSeason,installSeason,STORAGE,TEST_STORAGE,TEST_POSITION,ROUNDS,raceDistance,benchmarkRivals} from '../season.js';
-import {practicePlans,practiceRecordKey} from '../practice-score.js';
-import {localCourses} from '../hot-laps.js';
-import planned from '../ui/planned-courses.js';
+import {PLAYER,newSeason,newTestSeason,qualify,qualifyTestSeason,recordRace,standings,readSeason,readTestSeason,installSeason,STORAGE,TEST_STORAGE,TEST_POSITION,ROUNDS,raceDistance,benchmarkRivals} from '../game/season.js';
+import {practicePlans,practiceRecordKey} from '../game/practice-score.js';
+import {localCourses} from '../game/hot-laps.js';
+import planned from '../game/ui/planned-courses.js';
 const times=Array.from({length:39},(_,i)=>16+i/10);
 const expected=Array.from({length:40},(_,i)=>i);
 let season=newSeason(.5,'AT');

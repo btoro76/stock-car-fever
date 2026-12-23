@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const {api,makePack}=require('./race-fixture.cjs');
-const {placeGrid}=require('../season.js');
-const {oval}=require('../ironworks.js');
+const {placeGrid}=require('../game/season.js');
+const {oval}=require('../game/ironworks.js');
 
 test('earned Parkway and Ironworks rolling order survives the production countdown',()=>{
   api.level(.65);

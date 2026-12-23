@@ -4,8 +4,8 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
-const {schedule,benchmarkRivals}=require('../season.js');
-const {racecraftPaceFor}=require('../ai-racecraft.js');
+const {schedule,benchmarkRivals}=require('../game/season.js');
+const {racecraftPaceFor}=require('../game/ai-racecraft.js');
 const {api,makePack}=require('./race-fixture.cjs');
 const {getDrivers,makeTrack,configureRacecraft,runRace,fileDigest}=require('./competition-runner.cjs');
 const {runQualifier}=require('./competition-qualifying.cjs');
@@ -27,7 +27,7 @@ const soloRows=options.soloFile?JSON.parse(fs.readFileSync(path.resolve(options.
 assert(!raceMode||!soloRows,'Race validation requires real Season qualification');
 const destination=path.resolve(options.out??'output/competition-tests/season-balance/calibration.json');
 const drivers=getDrivers(),reports=[];
-const sourceHashes=Object.fromEntries(['ai-racecraft.js','ai-driver-profiles.js','realism.js','season.js','settings.js',
+const sourceHashes=Object.fromEntries(['game/ai-racecraft.js','game/ai-driver-profiles.js','game/realism.js','game/season.js','game/settings.js',
   'tests/competition-skill-driver.cjs','tests/competition-advanced-driver.cjs','tests/competition-runner.cjs',
   'tests/competition-qualifying.cjs','tests/competition-telemetry.cjs'].map(file=>[file,fileDigest(file)]));
 const percentile=(values,rank)=>[...values].sort((a,b)=>a-b)[rank-1];

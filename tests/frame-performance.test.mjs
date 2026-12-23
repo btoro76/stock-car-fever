@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {FrameMeter,installFrameMonitor,PERFORMANCE_STORAGE} from '../frame-performance.js';
+import {FrameMeter,installFrameMonitor,PERFORMANCE_STORAGE} from '../game/frame-performance.js';
 
 function cadence(fps){
   const meter=new FrameMeter();

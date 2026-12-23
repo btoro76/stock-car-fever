@@ -1,2 +1,2 @@
 # The race fixtures read the patch list up to an LF-delimited boundary.
-/realism.js text eol=lf
+/game/realism.js text eol=lf
