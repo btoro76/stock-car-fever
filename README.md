@@ -31,6 +31,28 @@ Stock Car Fever packs the drama of a three-hour stock-car race into minutes. Sli
 - **Interactive garage** with multiple views of every car and individual driver profiles and season statistics.
 - **Automatic local saves** resume the season, qualifying and settings in your browser.
 
+### Inside the garage
+
+Explore the entire 40-car roster, inspect individual liveries from multiple angles and browse the teams and their drivers.
+
+| The #41 Red Jack Riptide | Teams and liveries |
+| :---: | :---: |
+| ![Garage car showcase with the number 41 Red Jack Riptide](screenshots/garage.jpg) | ![Garage roster showing the Ray Hanson Racing and Blackwell International teams](screenshots/garage-teams.jpg) |
+
+### Meet your rivals
+
+Every driver has a story, distinct racing strengths, a team identity and a rivalry that evolves through the season.
+
+![Ray Dixon driver profile with car, racing style, biography and rivalry](screenshots/driver-profile.jpg)
+
+### Your Season
+
+Keep track of the championship from the opening race through the finale. Follow your progress, review previous results and see how you rank against the field. The screenshots below show an example season nine races in.
+
+![Your Season dashboard with the championship calendar, race results and season highlights](screenshots/season-dashboard.jpg)
+
+![Championship standings with drivers, cars, teams and points](screenshots/season-standings.jpg)
+
 ### Practice, presentation and customization
 
 - **Scored practice on all 14 circuits** with three- to six-lap sessions, a 1–10 rating for every lap, track benchmarks and saved personal bests.
