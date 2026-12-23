@@ -103,7 +103,7 @@ export function buildBlackwaterWetland({T,t,roadside,mesh,canvas,clear,length}){
   const mats={bark:new Lit({map:bark,vertexColors:true}),mud:new Lit({map:mud,vertexColors:true}),leaf0:new Lit({map:foliage[0],alphaTest:.30,side:T.double,vertexColors:true}),leaf1:new Lit({map:foliage[1],alphaTest:.30,side:T.double,vertexColors:true}),moss:new Lit({map:moss,alphaTest:.32,side:T.double,vertexColors:true}),reed:new Lit({vertexColors:true,side:T.double}),pad:new Lit({map:lilyTex,vertexColors:true,side:T.double}),flower:new Lit({vertexColors:true,side:T.double})};
   Object.values(mats).forEach(m=>{if(m.map)m.map.needsUpdate=true});
   const cells=new Map(),colors=new Map(),used=[],patches=[],wetShadows=[],treeCount={close:0,distant:0},ads=[[145,-1],[308,1],[325,1],[548,-1],[792,-1],[965,-1],[1228,1],[1579,1],[1760,-1],[1934,1],[2192,-1],[2506,1],[2774,-1],[3138,-1]];
-  const docks=[[307,-1],[683,-1],[1220,-1],[1710,1],[1745,1],[1840,1],[2455,-1],[3020,-1]];
+  const docks=[[2085,1],[2145,1],[2215,1],[118,-1],[610,-1],[753,-1],[2260,-1],[2360,-1],[2820,-1],[497,-1],[872,-1],[2133,-1],[2730,-1],[307,-1],[683,-1],[1220,-1],[1710,1],[1745,1],[1840,1],[2455,-1],[3020,-1]];
   const ds=(a,b)=>Math.min(Math.abs(a-b),length-Math.abs(a-b));
   const v=(x,y,z)=>[x,y,z];
   function batch(kind,x,z){
@@ -124,9 +124,9 @@ export function buildBlackwaterWetland({T,t,roadside,mesh,canvas,clear,length}){
     if(high&&side>0&&s>1600&&s<1785&&off<140)return false;
     if(docks.some(([a,b])=>b===side&&ds(s,a)<(high?55:38)+r*.45&&off<105+r*.6&&off>37-r*.6))return false;
     if(ads.some(([a,b])=>b===side&&ds(s,a)<(high?35:19)+r*.5&&off<(high?83:67)))return false;
-    if(high&&off<85&&!clear(s,side))return false;
+    if(high&&off<48&&!clear(s,side))return false;
     if(!high)return true;
-    return used.every(o=>Math.hypot(p.x-o.x,p.z-o.z)>r*.78+o.r*.78)
+    return used.every(o=>Math.hypot(p.x-o.x,p.z-o.z)>r*.46+o.r*.46)
   }
   function tube(b,points,radii,n,c,rep=1,flutes=0){
     const rings=points.map((p,i)=>{
@@ -233,11 +233,11 @@ export function buildBlackwaterWetland({T,t,roadside,mesh,canvas,clear,length}){
   }
   // Hand-zoned forests. Cypress-dense first and far sweeps, open causeway
   // and river vistas before bridge/water tower, emergent banks around docks.
-  const belts=[[178,1155,-1,1],[330,1150,1,1],[1580,1840,-1,.76],[2110,3260,-1,1],[2150,3050,1,.92]];
+  const belts=[[4,1155,-1,1],[330,1150,1,1],[1580,1840,-1,.76],[2110,3260,-1,1],[2150,3050,1,.92]];
   let treeSeed=29311;
   for(const [start,end,side,density] of belts){
-    for(let s=start;s<end;s+=19+R()*16){
-      const off=40+R()*38,h=23+R()*11,p=roadside(s,side*off),rad=h*.70;
+    for(let s=start;s<end;s+=7+R()*7){
+      const off=39+R()*22,h=26+R()*12,p=roadside(s,side*off),rad=h*.70;
       if(!free(s,side,off,p,rad))continue;
       used.push({x:p.x,z:p.z,r:rad});cypress(p.x,p.z,h,treeSeed+=97,false);treeCount.close++;
       // The mid-distance grouped smaller trunk behind the mature cypress.
@@ -246,8 +246,8 @@ export function buildBlackwaterWetland({T,t,roadside,mesh,canvas,clear,length}){
         if(free(s2,side,off2,p2,rr)){used.push({x:p2.x,z:p2.z,r:rr});cypress(p2.x,p2.z,h2,treeSeed+=97,false);treeCount.close++}
       }
     }
-    for(let s=start+9;s<end;s+=22+R()*19){
-      const off=111+R()*74,h=23+R()*15,p=roadside(s,side*off),rad=h*.66;
+    for(let s=start+9;s<end;s+=8+R()*9){
+      const off=88+R()*83,h=23+R()*15,p=roadside(s,side*off),rad=h*.66;
       if(!free(s,side,off,p,rad))continue;
       used.push({x:p.x,z:p.z,r:rad});cypress(p.x,p.z,h,treeSeed+=97,true);treeCount.distant++;
     }
@@ -264,20 +264,20 @@ export function buildBlackwaterWetland({T,t,roadside,mesh,canvas,clear,length}){
   // banking and fill empty silhouettes at actual race height. Crowns may
   // interlock naturally, but all trunk centers retain separate root zones.
   const bigBelts=[
-    [355,1160,1,67,98],[2145,3040,1,66,96],
-    [208,1115,-1,57,90],[2150,3150,-1,59,100],
-    [1230,1570,1,168,228],[1270,1565,-1,158,208],
-    [1850,2060,-1,128,172]
+    [355,1160,1,67,98],[310,1180,1,106,172],[2100,3100,1,110,164],[3130,3350,-1,68,105],[2145,3040,1,66,96],
+    [10,1115,-1,57,90],[2100,3340,-1,59,100],
+    [1200,1590,1,109,192],[1270,1565,-1,158,208],
+    [1850,2060,-1,128,172],[1800,2140,1,118,161]
   ];
   for(const [start,end,side,lo,hi] of bigBelts){
-    for(let s=start;s<end;s+=20+R()*23){
+    for(let s=start;s<end;s+=11+R()*13){
       const off=lo+R()*(hi-lo),h=41+R()*12,p=roadside(s,side*off),rad=h*.72;
       if(near(p.x,p.z)<t.wallOffset+rad+3.5)continue;
       if(side>0&&(s>length-306||s<305||s>1600&&s<1785&&off<140))continue;
-      if(s>=1320&&s<=1560&&off<145)continue;
+      if(s>=1320&&s<=1560&&off<104)continue;
       if(docks.some(([a,b])=>b===side&&ds(s,a)<55+rad*.45&&off<105+rad*.6&&off>37-rad*.6))continue;
       if(ads.some(([a,b])=>b===side&&ds(s,a)<32+rad*.30&&off<83))continue;
-      if(used.some(o=>Math.hypot(p.x-o.x,p.z-o.z)<rad*.43+o.r*.43))continue;
+      if(used.some(o=>Math.hypot(p.x-o.x,p.z-o.z)<rad*.32+o.r*.32))continue;
       used.push({x:p.x,z:p.z,r:rad});
       cypress(p.x,p.z,h,treeSeed+=293,off>128);if(off>128)treeCount.distant++;else treeCount.close++;
     }

@@ -205,14 +205,14 @@ export function oceanMaterial(T,map){
         vec3 c=texture2D(map,mat2(.916,.401,-.401,.916)*q/vec2(133.1,91.0)+vec2(.29,goldenSeaTime*.003)).rgb;
         vec3 swell=mix(a,b,.27+.41*gust);
         vec3 waves=clamp((mix(swell,c,.17+.21*weather)-vec3(.72))*1.29+vec3(.72),vec3(.45),vec3(1.1));
-        diffuseColor.rgb*=waves*mix(.90,1.08,weather);
+        diffuseColor.rgb*=vec3(.31,1.18,1.62)*waves*mix(.90,1.08,weather);
       #endif`).replace('#include <color_fragment>',`#include <color_fragment>
         #ifdef USE_MAP
           // Broken specular reflection along the sunward bay, not a single
           // rectangular pale patch. Wave slopes determine individual glints.
           float ray=exp(-pow((vGoldenSea.x-355.0)/278.0,2.0)-pow((vGoldenSea.y+860.0)/430.0,2.0));
-          float glint=ray*smoothstep(.82,.98,(a.r*.65+b.r*.35))*smoothstep(.34,.86,gust)*.23;
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.91,.94),glint);
+          float glint=ray*smoothstep(.82,.98,(a.r*.65+b.r*.35))*smoothstep(.34,.86,gust)*.48;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.91,.94),glint+smoothstep(.75,.98,a.r)*.23);
         #endif`);
   };
   material.customProgramCacheKey=()=> 'Golden-nonperiodic-ocean-v5';
@@ -540,6 +540,7 @@ export function coastalDetail({T,t,mesh,canvas,vec,coastX,heightAt,nearest,rockM
   const fleet=[
     // x, z, size, heading, hull color, sail variation. Boats occupy distinct
     // depths and directions in the bay; genuine water underlies every hull.
+    [-107,-558,1.74,.35,0xddeeff,0xfffbec],[-223,-642,1.51,-.65,0xdfefff,0xfff3e3],[-310,-786,1.65,.36,0xffeeee,0xffffff],
     [12,-684,1.03,1.52,0xc6e0f3,0xffffff],
     [139,-629,.96,.91,0xffffff,0xffffff],
     [223,-608,1.04,-1.33,0x96caee,0xffffff],
@@ -636,7 +637,7 @@ export function coastalDetail({T,t,mesh,canvas,vec,coastX,heightAt,nearest,rockM
     part(rig,new Lit({color:0x435363,side:T.double}),'Yacht mast and standing rigging');
     // Material is intentionally light-toned, diffuse cloth rather than a bright
     // emissive sign; double sided panel geometry is shaded and curved.
-    part(canvasSail,new Lit({map:sailMap,color:sailTint,emissive:0x3b382d,emissiveIntensity:.5,side:T.double}),'Bowed mainsail and jib');
+    part(canvasSail,new Lit({map:sailMap,color:sailTint,emissive:0x999484,emissiveIntensity:.89,side:T.double}),'Bowed mainsail and jib');
     part(bowWash,new Basic({map:wake,transparent:true,depthWrite:false,side:T.double,opacity:1}),'Bow ripple and foamy waterline');
     part(wash,new Basic({map:wake,transparent:true,depthWrite:false,side:T.double,opacity:1}),'Tapered sailing wake');
     part(crestRibbons,new Basic({map:crest,transparent:true,depthWrite:false,side:T.double,opacity:1}),'Breaking foam wake crests');

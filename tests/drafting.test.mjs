@@ -28,6 +28,34 @@ for(const rate of [30,60,120]){
   assert.equal(d.remaining,0,'car switching cannot trigger');
   assert.equal(d.charge,0);
 }
+// A charged pass reaches its original cap, fades back to the actual tow,
+// and remains immediately interruptible in every track draft category.
+for(const track of ['black','hot-stampede','silver','iron'])for(const id of [0,39]){
+  const car={s:0,lateral:0,speed:85};
+  for(const realism of [0,.25,.70,1]){
+    const d=draft.create(realism,id,{draft:100,slingshot:100},track);
+    const wake=.4,tow=d.tow*wake;
+    d.remaining=d.duration-d.rampSeconds;
+    assert(Math.abs(draft.bonus(d,wake)-d.boost)<1e-8);
+    if(realism===0){
+      d.remaining=.001;
+      assert.equal(draft.bonus(d,wake),d.boost);
+    }else{
+      d.remaining=d.fadeSeconds/2;
+      assert(Math.abs(draft.bonus(d,wake)-(d.boost+tow)/2)<1e-8);
+      d.remaining=.00001;
+      assert(Math.abs(draft.bonus(d,wake)-tow)<1e-7);
+    }
+    d.remaining=0;
+    assert.equal(draft.bonus(d,wake),tow);
+    for(const [brake,hit] of [[.1,false],[0,true]]){
+      d.remaining=d.duration*.5;
+      draft.advance(d,car,1/60,1,brake,hit);
+      assert.equal(d.remaining,0);
+      assert.equal(draft.bonus(d,0),0);
+    }
+  }
+}
 {
   const {d,leader,driver,run}=scenario();
   leader.s=25;run(2);assert(d.charge>0&&d.charge<.5);

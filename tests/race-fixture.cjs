@@ -10,8 +10,9 @@ const header=code.slice(0,code.indexOf('class pr extends rt'));
 const physics=code.slice(code.indexOf('const Wr=2.23694'),code.indexOf('const bB="rollingstart.speedUnit"'));
 const circuit=code.slice(code.indexOf('class Rl{'),code.indexOf('buildMeshes(){this.buildSkyAndGround()'))+'buildMeshes(){}}';
 const draft=require('../drafting.js');
-const ctx={Tl:()=>null,console,window:{},self:{},performance,RollingDraft:draft,localStorage:{getItem:()=>null},document:{createElement:()=>({relList:{supports:()=>true}})}};
-vm.createContext(ctx);vm.runInContext(header+';'+physics+';'+circuit+';'+ai+';globalThis.api={Rl,Zc,el,Vec:N,Group:zt,raceWearProfile,level(x){realism=x}}',ctx);
+const racecraft=require('../ai-racecraft.js');
+const ctx={Tl:()=>null,console,window:{},self:{},performance,RollingDraft:draft,RollingRacecraft:racecraft,localStorage:{getItem:()=>null},document:{createElement:()=>({relList:{supports:()=>true}})}};
+vm.createContext(ctx);vm.runInContext(header+';'+physics+';'+circuit+';'+ai+';globalThis.api={Rl,Zc,el,Vec:N,Group:zt,raceWearProfile,raceGrip,raceSpeed,raceCornerSpeed,driftQuality,tireFailure,vehicleSpeed,level(x){realism=x}}',ctx);
 const api=ctx.api;
 function makePack(track){
   const order=JSON.parse(code.match(/OQ=(\[[0-9,]+\])/)[1]);

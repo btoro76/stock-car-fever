@@ -86,8 +86,13 @@ function checkPace(t){
       console.log('Silver State',level,gear,'flat / drift seconds',flat.time.toFixed(3),drift.time.toFixed(3),
         'T4 minimum mph',Math.min(...flat.turns[1]).toFixed(1),Math.min(...drift.turns[1]).toFixed(1));
     }else{
-      assert(flat.straight.length>80&&flat.straight.every(m=>Math.abs(m-205)<.15));
-      for(const turn of flat.turns)assert(turn.every(m=>m>=190&&m<=200),'Blackwater banked speeds');
+      assert(flat.straight.length>80);
+      if(level===0)assert(flat.straight.every(m=>Math.abs(m-205)<.15));
+      else{
+        assert(flat.straight.every(m=>m>=204.45&&m<=205.03),'Blackwater straight approaches its physical speed ceiling');
+        assert(Math.max(...flat.straight)>=204.65&&flat.straight.at(-1)>flat.straight[0],'Longitudinal acceleration remains gradual near maximum speed');
+      }
+      for(const turn of flat.turns)assert(turn.every(m=>m>=196&&m<=203),'Blackwater banked full-throttle speeds');
       console.log('Blackwater',level,gear,'end of straight',Math.max(...flat.straight).toFixed(1),
         'turns',Math.min(...flat.turns.flat()).toFixed(1),Math.max(...flat.turns.flat()).toFixed(1));
     }
@@ -499,8 +504,18 @@ select(false);assert.equal(game.track,park);assert.equal(scene.children.length,1
 // Use the actual timing class to verify isolated records, including the two 8-lap tracks.
 {
   const records=new Map(),storage={getItem:k=>records.get(k),setItem:(k,v)=>records.set(k,v)};
-  const el=()=>({lastElementChild:{},classList:{remove(){},add(){}},append(){},replaceChildren(){},cloneNode(){}});
-  const context={v:(o,k,p)=>o[k]=p,localStorage:storage,realism:.5,Gr:t=>t+'s',document:{getElementById:el,createElement:el,querySelector:el}};
+  const el=()=>{
+    const nodes=new Map();
+    return {lastElementChild:{},children:[],classList:{remove(){},add(){}},
+      append(...children){this.children.push(...children)},
+      replaceChildren(...children){this.children=children;this.firstChild=children[0]},
+      cloneNode(){return el()},
+      querySelector(selector){if(!nodes.has(selector))nodes.set(selector,el());return nodes.get(selector)},
+      remove(){}};
+  };
+  const {LapTelemetry}=require('../lap-telemetry.js');
+  const context={v:(o,k,p)=>o[k]=p,localStorage:storage,realism:.5,Gr:t=>t+'s',yi:()=>'MPH',lr:mps=>mps*2.23694,
+    RollingLapTelemetry:LapTelemetry,document:{getElementById:el,createElement:el,querySelector:el,querySelectorAll:()=>[]}};
   vm.runInNewContext(s.slice(s.indexOf('class dc{'),s.indexOf('const Xc=`<svg'))+';globalThis.timing=new dc()',context);
   const timing=context.timing;
   for(const [id,laps] of [[null,8],[null,2],['golden',5],['black',4],['silver',8]]){

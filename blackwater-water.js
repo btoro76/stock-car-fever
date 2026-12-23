@@ -63,7 +63,7 @@ export function blackwaterGlow({T,t,canvas,mesh,roadside}){
       g.fillStyle=c;g.fillRect(x-width/2,y,width,1.8+rng()*3.5);
     }
   });
-  const m=new T.Basic({map,transparent:true,depthWrite:false,color:0xffe5ad,opacity:.72,side:T.double});
+  const m=new T.Basic({map,transparent:true,depthWrite:false,color:0xffe5ad,opacity:.96,side:T.double});
   for(const [s,d] of [[307,-1],[683,-1],[1220,-1],[1710,1],[1840,1],[2455,-1],[3020,-1]]){
     const p=roadside(s,d*49),r=t.sampleAt(s),o=mesh(new T.Plane(6,19),m);
     p.y=10.632;o.position.copy(p);o.rotation.set(-Math.PI/2,0,Math.atan2(r.tangent.x,-r.tangent.z));o.name='Dock twilight reflection';
@@ -263,14 +263,18 @@ export function paintBlackwaterClouds(g,w,h){
     const u=x/1024,v=y/256;
     // Wind-sheared, billowing cloud groups with an open golden horizon.
     const warp=n(u*8,v*10);
-    const band=Math.exp(-Math.pow((v-.35-.10*Math.sin(u*Math.PI*4))/ .24,2));
-    const f=n(u*20+warp*3,v*16+warp*2),low=n(u*6+3,v*7);
-    const density=smooth(.47,.71,f*.8+low*.2)*band*smooth(.84,.54,v);
-    const highlight=smooth(.48,.76,n(u*20+warp*3,v*16+warp*2-.35));
+    const band=Math.exp(-Math.pow((v-.70-.09*Math.sin(u*Math.PI*4))/ .24,2));
+    const f=n(u*65+warp*4,v*54+warp*2),low=n(u*6+3,v*7);
+    const density=smooth(.39,.63,f*.8+low*.2)*band*smooth(.94,.81,v);
+    const highlight=smooth(.48,.76,n(u*65+warp*4,v*54+warp*2-.35));
     const lit=highlight*.65+v*.26;
     const i=(y*1024+x)*4;
-    im.data[i]=Math.round(126+111*lit);im.data[i+1]=Math.round(107+95*lit);
-    im.data[i+2]=Math.round(127+58*lit);im.data[i+3]=Math.round(density*204);
+    im.data[i]=Math.round(98+185*lit);im.data[i+1]=Math.round(52+106*lit);
+    im.data[i+2]=Math.round(98+15*lit);im.data[i+3]=Math.round(density*246);
   }
-  q.putImageData(im,0,0);g.drawImage(c,0,0,w,h);
+  for(let y=0;y<256;y++)for(let x=0;x<32;x++){
+ const a=(1024*y+x)*4,b=(1024*y+1023-x)*4;
+ for(let j=0;j<4;j++){const shift=(im.data[b+j]-im.data[a+j])*.5*(1-smooth(0,32,x));im.data[a+j]+=shift;im.data[b+j]-=shift}
+ }
+ q.putImageData(im,0,0);g.drawImage(c,0,0,w,h);
 }

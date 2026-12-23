@@ -98,7 +98,7 @@ export function foothillDetail({T,t,nearest,surfaceHeight,roadside,vergeHeight,a
   // meadow islands; mid-distance uses clustered 3-7m drift envelopes; far
   // field uses sparse cheap clumps backed by continuous texture-masked ground.
   // Spatial cell culling is handled by tour's existing instance batches.
-  for(let gx=-1500;gx<=170;gx+=13.6)for(let gz=-690;gz<=230;gz+=13.6){
+  for(let gx=-1500;gx<=170;gx+=10.4)for(let gz=-690;gz<=230;gz+=10.4){
     const x=gx+(rand()-.5)*12,z=gz+(rand()-.5)*12,q=nearest(x,z);
     if(!eligible(x,z,q,31))continue;
     const [w,b]=foothillField(q.r.s,q.d,x,z);if(!w)continue;
@@ -167,6 +167,51 @@ export function foothillDetail({T,t,nearest,surfaceHeight,roadside,vergeHeight,a
       if(guac.footing.some(f=>Math.hypot(p.x-f.x,p.z-f.z)<2.7))continue;
       plant(p.x,p.z,q,.88,.78,1.25+setting()*1.45,true);
     }
+  }
+  // Connect the inland groves to the grass verges, retaining ocean windows.
+  const dr=rng(900862);
+  for(const side of [-1,1]) for(let s=8;s<2330;s+=5+dr()*7){
+    let coast=s<460,delta=3+dr()*8;
+    const p=roadside(s,side*(t.wallOffset+delta));
+    if(p.z<coastX(p.x)+8||Math.sin(s*.053+side)*.5+dr()<.08)continue;
+    for(let j=0;j<10;j++){
+      const x=p.x+dr()*8-4,z=p.z+dr()*7-3,q=nearest(x,z);
+      if(q.d<5||q.d>20)continue;
+      plant(x,z,q,1,.85,1.15+dr()*2.15,true);
+      if(j%3!==0&&q.d<10){
+       const y=anchor(x,z,q),k=1.8+.97*dr();
+       if(y>1.4)shape('goldenBotanical'+(2+j%2),vec(x,y-.09,z),k,k,k,0xffefd6,dr()*tau)
+      }
+    }
+  }
+  for(const [s,side] of [[21,-1],[98,-1],[261,-1],[481,1],[562,-1],[619,1],[759,-1],[844,1],[919,-1],[1073,1],[1178,1],[1280,-1],[1431,1],[1640,-1],[1773,1],[1987,-1],[2190,1]]){
+    for(let j=0;j<4;j++){
+      const station=s+j*11,off=26+j*7+dr()*5;
+      const u=roadside(station,side*(t.wallOffset+off)),q=nearest(u.x,u.z);
+      if(q.d<32||u.z<coastX(u.x)+16||commercialReserve(station,side)||station<450&&u.z<roadside(station,0).z)continue;
+      const y=anchor(u.x,u.z,q);if(!Number.isFinite(y)||y<2)continue;
+      const v=j%3,k=1.02+dr()*.26,angle=dr()*tau,pt=vec(u.x,y-.35,u.z);
+      shape('oakWoodHero'+v,pt,k,k,k,0xeadbc6,angle);shape('oakLeafHero'+v,pt,k,k,k,0xe8fabc,angle)
+    }
+  }
+  const spring=rng(21753);
+  for(let s=8;s<2350;s+=3.7){
+   for(const side of [-1,1]){
+    const a=roadside(s,side*(t.wallOffset+6+spring()*9)),q=nearest(a.x,a.z);
+    if(q.d<6||q.d>22||a.z<coastX(a.x)+9||currentReserve(q)||s>2210&&side===1)continue;
+    const y=anchor(a.x,a.z,q);if(y<2||!Number.isFinite(y))continue;
+    const k=1.7+spring()*1.85;
+    shape('goldenBotanical'+(spring()<.62?2:3),vec(a.x,y-.09,a.z),k,k,k,0xffecd2,spring()*tau);
+   }
+  }
+  for(let s=68;s<1240;s+=18+spring()*14){
+   for(const side of [-1,1]){
+    const a=roadside(s,side*(t.wallOffset+27+spring()*16)),q=nearest(a.x,a.z);
+    if(q.d<31||q.d>61||a.z<coastX(a.x)+24||commercialReserve(s,side)||s<460&&a.z<roadside(s,0).z)continue;
+    const y=anchor(a.x,a.z,q);if(y<2||!Number.isFinite(y))continue;
+    const k=1.14+spring()*.23,v=Math.floor(spring()*3),pt=vec(a.x,y-.55,a.z),angle=spring()*tau;
+    shape('oakWoodHero'+v,pt,k,k,k,0xe5cfab,angle);shape('oakLeafHero'+v,pt,k,k,k,0xffefbc,angle);tally.oaks++
+   }
   }
   t.foothillArtTally=tally;
 }

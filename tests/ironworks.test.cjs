@@ -125,9 +125,11 @@ assert(drifting.every(r=>r.drifting>0));
 compareLines('65% drift, low / middle / high [seconds, exit mph, max lane error]',drifting);
 const nearWall=lineLap(.65,12.55);
 assert(!nearWall.hits && nearWall.time>=drifting[2].time-.01,'wall must not shorten the outer path');
-const feathered=lineLap(.65,-10,{throttle:.82});
+// Near the top-gear power taper, a smaller lift is enough to preserve grip.
+// The controlled line must still beat its pinned-throttle equivalent.
+const feathered=lineLap(.65,-10,{throttle:.92});
 assert(!feathered.hits&&feathered.maxDeviation<2.5&&feathered.time<drifting[0].time);
-console.log('65% low line with 82% throttle mid-turn',feathered.time);
+console.log('65% low line with 92% throttle mid-turn',feathered.time);
 for(const gear of ['AT','MT']){
   // Bisect to 0.05 m/s, independently finding the clean speed limit for
   // each lane. Fail if the driver cannot stay inside a 2.5 m tolerance.

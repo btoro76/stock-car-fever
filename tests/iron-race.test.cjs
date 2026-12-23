@@ -18,7 +18,7 @@ const results=new RaceResults(game),dt=1/60;
 for(let i=0;i<192;i++){pack.update(dt,track,player,false);player.update(dt,{},track,true,0)}
 for(const c of [...cars,player]){
  const id=c===player?39:c.id;
- c.draftRun=draft.create(.65,id);c.raceWear=api.raceWearProfile(123456,id,.65,track.totalLength,12,id===39);
+ c.draftRun=draft.create(.65,id,{},track);c.raceWear=api.raceWearProfile(123456,id,.65,track.totalLength,12,id===39);
 }
 results.start();let shots=0,lanes=new Set();
 while(player.lap<=12&&game.totalRaceTime<250){
@@ -33,7 +33,7 @@ while(player.lap<=12&&game.totalRaceTime<250){
   if(game.totalRaceTime>12&&track.sampleAt(car.s).bank>.53)lanes.add(car.lateral<-4?'low':car.lateral>4?'high':'middle');
  }
 }
-assert.equal(player.lap,13);assert.equal(lanes.size,3);assert( shots>0);
+assert.equal(player.lap,13);assert.equal(lanes.size,3);assert.equal(shots,0,'Ironworks has no slingshot speed gain or charge');
 const finish=results.finish(false);
 assert.equal(finish.length,40);assert(finish.every(r=>Number.isFinite(r.time)));
 assert.equal(new Set(finish.map(r=>r.id)).size,40);

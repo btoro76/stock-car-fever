@@ -1,0 +1,1 @@
+export const boards=[[0.017, -1, "grizzly-gulch-outfitters"], [0.207, -1, "mirror-lake-cabins"], [0.208, 1, "high-divide-trail-guides"], [0.269, -1, "summit-ridge-tires"], [0.404, -1, "clearwave"], [0.416, 1, "towline-supply"], [0.616, 1, "bluebird-two-way"], [0.692, 1, "powerhouse-batteries"], [0.842, -1, "country-bell-biscuits"], [0.941, 1, "freshway-market"]]

@@ -1,18 +1,19 @@
 import {racingLine,cues} from './guide.js?v=1';
+import {racecraftPaceFor,seasonPace,seasonRacecraftSettings} from './ai-racecraft.js?v=19';
 
-export const pace={Easy:.93,Normal:1,Hard:1.02,Expert:1.04};
+export const pace=seasonPace;
 const pages=['Racing','Controls','Audio'];
 const choices={
-  difficulty:Object.keys(pace),line:['Off','On'],units:['MPH','KM/H'],
+  difficulty:Object.keys(pace),line:['Off','On'],shortRace:['Off','On'],units:['MPH','KM/H'],
   mode:['Auto','Keyboard','Touch','Controller'],transmission:['AT','MT'],announcer:['Off','On']
 };
-const labels={difficulty:'Difficulty',realism:'Realism',draft:'Draft bonus',slingshot:'Slingshot bonus',
+const labels={difficulty:'Difficulty',realism:'Realism',shortRace:'Short race',draft:'Draft bonus',slingshot:'Slingshot bonus',
   line:'Racing line',mode:'Control mode',transmission:'Transmission',units:'Speed units',
   music:'Music',sound:'Sound',announcer:'Announcer'};
-const groups=[['difficulty','realism','draft','slingshot','line'],['mode','transmission','units'],['sound','music','announcer']];
+const groups=[['difficulty','realism','shortRace','draft','slingshot','line'],['mode','transmission','units'],['sound','music','announcer']];
 const key='rollingstart.settings.v1';
 const realismVersion=2;
-const defaults={difficulty:'Normal',mode:'Auto',line:'Off',draft:100,slingshot:100};
+const defaults={difficulty:'Normal',mode:'Auto',line:'Off',shortRace:'Off',draft:100,slingshot:100};
 const audioKeys=['music','sound'];
 const max=id=>id==='draft'||id==='slingshot'?150:100;
 const step=id=>audioKeys.includes(id)?25:5;
@@ -21,7 +22,9 @@ export function preferences(storage,level=.5,gear='AT'){
   try{source=JSON.parse(storage.getItem(key))}catch{}
   const out={...defaults,realism:Math.round(level*20)*5,transmission:gear};
   for(const id of Object.keys(out)){
-    const val=source?.[id];
+    const saved=source?.[id];
+    // Existing Expert players continue at the highest remaining difficulty.
+    const val=id==='difficulty'&&saved==='Expert'?'Hard':saved;
     if(choices[id]?choices[id].includes(val):Number.isInteger(val)&&val>=0&&val<=max(id)&&val%step(id)===0)out[id]=val;
   }
   // Older builds saved 0 automatically on launch. Honor explicit zeroes after migration.
@@ -141,9 +144,14 @@ export function installSettings(game,T,units,setLevel,getLevel){
   function apply(){
     setLevel(data.realism/100);
     if(game.transmission!==data.transmission)$(data.transmission==='AT'?'btn-at':'btn-mt').click();
-    game.track.rivalPace=pace[data.difficulty];
+    game.track.rivalPace=racecraftPaceFor(game.track,data.difficulty);
+    if(game.track.aiRacecraft){
+      game.track.aiDifficulty=data.difficulty;
+      game.track.aiSettings=seasonRacecraftSettings[data.difficulty];
+    }
     const standard=data.draft===100&&data.slingshot===100&&data.difficulty==='Normal';
     game.timing.setupKey=standard||game.season.qualifying||game.practice?'':'.'+[data.difficulty,data.draft,data.slingshot].join('.');
+    if(data.shortRace==='On'&&!game.season.qualifying&&!game.practice)game.timing.setupKey+='.short';
     game.track.tuning={draft:data.draft,slingshot:data.slingshot};
   }
   function open(){
@@ -154,6 +162,7 @@ export function installSettings(game,T,units,setLevel,getLevel){
   }
   function close(){
     dialog.close();
+    if(!active())game.season.refreshRaceDistances?.();
     previousFocus?.focus();
   }
   function focusRow(index){
@@ -233,6 +242,7 @@ export function installSettings(game,T,units,setLevel,getLevel){
   }
   game.setup={open,frame,apply,padMenu,drive,mode,
     get isOpen(){return dialog.open},
+    get shortRace(){return data.shortRace==='On'},
     get keyboard(){return mode()==='Keyboard'||!game.pad.connected&&mode()==='Controller'||data.mode==='Auto'&&!coarse.matches},
     gear(v){data.transmission=v;save()}};
   pit.panel.addEventListener('close',drive.clear);

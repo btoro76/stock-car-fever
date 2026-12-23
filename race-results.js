@@ -38,6 +38,7 @@ export class RaceResults{
         visual:{damage}})),
       tow:Float64Array.from(game.aiPack.tow),lateralSpeed:Float64Array.from(game.aiPack.lateralSpeed),
       contactTimer:Float64Array.from(game.aiPack.contactTimer),slowing:[...game.aiPack.slowing],
+      aiFinishedCount:this.times.filter(time=>time!==null).length,
       playerDamage:null,incidentAt:Infinity,mistake:-1,skid:-1,wallStrike:null,syncCarVisual(){}
     });
     // The player has left the competing field. Preserve relative race pace
@@ -55,6 +56,7 @@ export class RaceResults{
         if(hit!==null)this.times[c.id]=hit;
       });
       pack.cars=pack.cars.filter(c=>this.times[c.id]===null);
+      pack.aiFinishedCount=this.times.filter(time=>time!==null).length;
       elapsed+=dt;
     }
     const remaining=new Map(pack.cars.map(c=>[c.id,c.totalDistance]));

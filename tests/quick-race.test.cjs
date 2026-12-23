@@ -32,7 +32,7 @@ for(const id of ['silver','black']){
   });
   for(let i=0;i<192;i++){aiPack.update(dt,track,player,false);player.update(dt,{},track,true,0)}
   for(const [n,car] of [...aiPack.cars,player].entries()){
-    car.draftRun=draft.create(.65,n);
+    car.draftRun=draft.create(.65,n,{},track);
     car.raceWear=api.raceWearProfile(123456,n,.65,track.totalLength,player.totalLaps,n===39);
   }
   const results=game.raceResults=new RaceResults(game);

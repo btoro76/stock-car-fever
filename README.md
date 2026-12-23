@@ -11,7 +11,7 @@
   · <a href="#driving-tips">Driving tips</a>
 </p>
 
-**Can you take Clay Mercer’s #41 Red Jack Riptide from 40th to first?** Catch a draft through the aquarium at 360 Parkway, run the high banks at Ironworks and fight for the championship on the last lap at Blackwater. Play in your browser with a keyboard, controller or touchscreen.
+**Can you take Clay Mercer’s #41 Red Jack Riptide from 40th to first?** Catch a draft at Blackwater, run the high banks at Ironworks and fight for the championship through the aquarium at 360 Parkway. Play in your browser with a keyboard, controller or touchscreen.
 
 ## Your first race
 
@@ -19,9 +19,9 @@ Choose **Quick Race → 360 Parkway**. Hold **Z**, **↑**, **R2** or **Gas** th
 
 | Mode | Where to find it | What you’ll do |
 | --- | --- | --- |
-| Quick Race | Main menu | Pick any track and start at the back of a 40-car field. Choose **Change Track** after the finish to race somewhere else. |
-| Season | Main menu | Set a qualifying time, earn a grid spot and score points across five rounds. |
-| Track Practice | Main menu or Season | Study the overhead map and run solo timed laps without affecting your championship. |
+| Quick Race | Main menu | Pick any of the 14 circuits and race in a 40-car field. |
+| Season | Main menu | Qualify and race all 14 tracks over 16 regular races, four playoff races and a championship finale. |
+| Track Practice | Main menu or Season | Run solo timed laps on any of the 14 circuits. Detailed overhead guides are available for the five original circuits. |
 | Drift Practice | Track Practice | Start in fourth gear just before the final bend at 360 Parkway. Retry the corner as often as you like. |
 
 ## Meet the drivers
@@ -36,15 +36,33 @@ You can also open profiles from **Standings**, a past race or the finish order. 
 
 ## Season schedule
 
-| Round | Track | Length | Laps | The pitch |
-| :---: | --- | ---: | ---: | --- |
-| 1 | **360 Parkway** | 0.97 mi | 8 | Blast through the aquarium and hang on for the final turn! |
-| 2 | **Ironworks Speedway** | 0.65 mi | 12 | An old-school, high-banked short track in an abandoned steel mill. |
-| 3 | **Golden State Raceway** | 1.65 mi | 5 | Tour Cali on a twisting 1.65-mile coastal road course! |
-| 4 | **Silver State Speedway** | 1.10 mi | 8 | Neon lights, red rock canyons and tire-smoking drifts! |
-| 5 | **Blackwater Superspeedway** | 2.10 mi | 4 | A superspeedway in the swamp. Catch my draft? |
+| Event | Track | Laps | Before / after caution |
+| --- | --- | ---: | ---: |
+| 1 | Blackwater Superspeedway | 11 | 5 / 6 |
+| 2 | Silver State Speedway | 20 | 10 / 10 |
+| 3 | Red Rock Canyon | 18 | 9 / 9 |
+| 4 | Golden State Raceway | 13 | 6 / 7 |
+| 5 | Stampede Speedway | 15 | 7 / 8 |
+| 6 | Ironworks Speedway | 34 | 17 / 17 |
+| 7 | Moonshine Run | 10 | 5 / 5 |
+| 8 | Carolina Crown Speedway | 16 | 8 / 8 |
+| 9 | Coconut Beach Speedway | 9 | 4 / 5 |
+| 10 | 360 Parkway | 23 | 11 / 12 |
+| 11 | Motor City Mile | 22 | 11 / 11 |
+| 12 | Glacier Raceway | 7 | 3 / 4 |
+| 13 | Three Pines Raceway | 9 | 4 / 5 |
+| 14 | Port Liberty Circuit | 11 | 5 / 6 |
+| 15 | Blackwater Superspeedway | 11 | 5 / 6 |
+| 16 | Carolina Crown Speedway | 16 | 8 / 8 |
+| Playoff 1 | Stampede Speedway | 21 | 10 / 11 |
+| Playoff 2 | Golden State Raceway | 19 | 9 / 10 |
+| Playoff 3 | Coconut Beach Speedway | 13 | 6 / 7 |
+| Playoff 4 | Ironworks Speedway | 48 | 24 / 24 |
+| Championship | 360 Parkway | 39 | 19 / 20 |
 
-**Qualifying** gives you two flying laps alone. Your faster lap sets your starting position against 39 rivals. First place earns 40 points, second earns 39, and so on down to one point for 40th. A DNF earns zero.
+**Pit Call** comes up once per Season race. The field slows to 70 mph and the clock stops. **Stay Out** keeps your position and tires. **Pit · 4 Tires** restores 100% grip and costs one position per point of grip lost, down to 40th. With 96% grip in fifth, you'd restart ninth. The field lines up double file for a rolling restart.
+
+**Qualifying** gives you two flying laps alone. Your faster lap sets your starting position against 39 rivals. First place earns 40 points, second earns 39, and so on down to one point for 40th. A DNF earns zero. Points carry through all 21 races.
 
 Open **Standings** to check the championship or revisit a completed race. Your browser saves your qualifying grid, completed rounds and settings on this device. You can leave after qualifying and come back to the same grid.
 
@@ -72,17 +90,19 @@ On the main menu, press **Q** for Season, **D** for Track Practice, **G** for Ga
 - **Tire wear.** At 25% realism and above, hard braking and long slides cost grip in races. A smooth exit can pay off several laps later. Tires reset for each race.
 - **Racing line.** Turn it on in **Settings → Racing**. Green means accelerate, amber means lift and red means brake. Cyan marks a drift and violet marks the release.
 
+Track Practice runs a scored session of three to six laps. Each lap earns 1–10 points against the circuit's Top 5 qualifying target. The game saves the best completed session for each track, realism and transmission combination.
+
 ## Settings
 
 Open **Settings** from the main menu or while paused.
 
 | Tab | Options |
 | --- | --- |
-| Racing | Easy, Normal, Hard or Expert difficulty, realism, draft bonus, slingshot bonus and racing line |
+| Racing | Easy, Normal or Hard difficulty, realism, Short Race, draft bonus, slingshot bonus and racing line |
 | Controls | Auto Detect, Keyboard, Touch or Controller input, Automatic or Manual transmission, MPH or KM/H |
 | Audio | Sound, Music and Announcer |
 
-New players start with Automatic and 50% realism. Switch to Manual under **Settings → Controls → Transmission**. Transmission, difficulty, realism and bonus changes take effect at the next start or restart.
+New players start with Automatic and 50% realism. Switch to Manual under **Settings → Controls → Transmission**. Transmission, difficulty, realism and bonus changes take effect at the next start or restart. Short Race halves Quick Race and Season distances, rounding odd lap counts up. Qualifying and scored practice retain their own distances.
 
 <details>
 <summary>How realism changes the car</summary>
@@ -99,7 +119,7 @@ Lower realism makes it easier to hold a slide. Higher realism rewards earlier br
 
 ## Single-race edition
 
-[Race the clock at 360 Parkway](https://btoro76.github.io/stock-car-fever/arcade.html) in the original eight-lap format. The five-track game counts up from the green flag and lets you finish at your own pace.
+[Race the clock at 360 Parkway](https://btoro76.github.io/stock-car-fever/arcade.html) in the original eight-lap format. The main game counts up from the green flag and lets you finish at your own pace.
 
 [![The #41 and #99 race side by side at 360 Parkway](screenshots/parkway.jpg)](https://btoro76.github.io/stock-car-fever/arcade.html)
 
@@ -111,7 +131,7 @@ From the repository root, start a static server with Python 3, then open [localh
 python -m http.server 8000
 ```
 
-No build step is required. Keep `arcade.html` alongside `index.html` because the five-track game loads its engine from that file.
+No build step is required. Keep `arcade.html` alongside `index.html` because the main game loads its engine from that file.
 
 Run the regression tests with a recent version of Node.js.
 
@@ -123,5 +143,6 @@ node --test "tests/*.test.*"
 
 - Original game by [takJohn](https://github.com/takJohn), built with [Three.js](https://threejs.org/). [Three.js license](THREE-LICENSE.txt)
 - [Barlow](fonts/barlow-LICENSE.txt) and [Barlow Condensed](fonts/OFL.txt) are distributed under the SIL Open Font License.
-- [Ready Aim Fire](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500002) by Kevin MacLeod is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game loops the track, raises it by one semitone on the final lap and fades it out at the finish.
+- The Circuit Sessions soundtrack includes fourteen two-minute race themes. [Track list and recording credits](assets/music/Credits.txt). The game loops the selected circuit's theme, raises it by one semitone on the final lap and fades it out at the finish.
+- The fallback song, [Ready Aim Fire](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500002) by Kevin MacLeod, is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Race calls use the Michael voice from Kokoro-82M with stadium PA processing.

@@ -9,11 +9,13 @@ function load(s,patched){
  const prefix=s.slice(start,s.indexOf('class pr extends rt'));
  const track=s.slice(s.indexOf('class Rl{'),s.indexOf('buildMeshes(){this.buildSkyAndGround()'))+'buildMeshes(){}}';
  const physics=s.slice(s.indexOf('const Wr=2.23694'),s.indexOf('const bB="rollingstart.speedUnit"'));
- const ai=s.slice(s.indexOf('const{clamp:Qs,damp:qi,smoothstep:Ps}'),s.indexOf('const{clamp:Qs,damp:qi,smoothstep:Ps}')+15000);
- // Extract class without trailing definitions; stub visual creation.
- const aiEnd=ai.indexOf('}}',ai.indexOf('syncCarVisual(A,t,s){'))+2;
- const script=prefix+';\n'+physics+';\nconst Tl=()=>null;'+track+';\n'+ai.slice(0,aiEnd)+';\n globalThis.test={Zc,Rl,el,'+(patched?'setRealism(v){realism=v},realCurveSpeed,realCurveDemand,realRivalBase,raceWearProfile,advanceRaceWear,raceGrip,raceSpeed,racePower,rivalRacePace':'setRealism(){}')+'};';
- const ctx={console,RollingDraft:require('../drafting.js'),document:{createElement(){return{relList:{supports(){return true}}}}},window:{},self:{},performance,localStorage:{getItem(){return null}},Al:Array(39).fill({}),ZB:()=>({root:{},damage:{reset(){}}})};
+ // Extract the class by its visual method, independent of physics patch size.
+ const aiStart=s.indexOf('const{clamp:Qs,damp:qi,smoothstep:Ps}');
+ const aiEnd=s.indexOf('syncCarVisual(A,t,s){',aiStart);
+ assert(aiStart>=0&&aiEnd>aiStart);
+ const ai=s.slice(aiStart,aiEnd)+'syncCarVisual(){}}';
+ const script=prefix+';\n'+physics+';\nconst Tl=()=>null;'+track+';\n'+ai+';\n globalThis.test={Zc,Rl,el,'+(patched?'setRealism(v){realism=v},realCurveSpeed,realCurveDemand,realRivalBase,raceWearProfile,advanceRaceWear,raceGrip,raceSpeed,raceCornerSpeed,racePower,rivalRacePace':'setRealism(){}')+'};';
+ const ctx={console,RollingDraft:require('../drafting.js'),RollingRacecraft:require('../ai-racecraft.js'),document:{createElement(){return{relList:{supports(){return true}}}}},window:{},self:{},performance,localStorage:{getItem(){return null}},Al:Array(39).fill({}),ZB:()=>({root:{},damage:{reset(){}}})};
  vm.createContext(ctx);vm.runInContext(script,ctx);
  return ctx.test;
 }
@@ -54,7 +56,7 @@ for(const level of [.25,.5,1]){
 {
  const draft=require('../drafting.js');
  const flat=Object.create(track);flat.sampleAt=()=>({...straight,bank:0,curvature:0});
- for(const [level,tow,boost,duration] of [[0,12,20,2.5],[.5,9,16,2],[1,7,12,1.5]]){
+ for(const [level,tow,boost,duration] of [[0,6,16,2.5],[.5,4.5,13,2],[1,3.5,10,1.5]]){
   after.setRealism(level);
   for(const transmission of ['AT','MT']){
    const p=new after.Zc();p.resetForRollingStart(flat,transmission);
@@ -68,14 +70,21 @@ for(const level of [.25,.5,1]){
    }
    for(let i=0;i<240;i++)step(11);
    assert.equal(d.charge,1);assert.equal(d.remaining,0);
+   // At realistic settings the speed approaches its tow equilibrium over
+   // several seconds; the two-second charge timing remains independent.
+   if(level>0)for(let i=0;i<960;i++)step(11);
    assert(Math.abs((p.speed-base)*2.23694-tow)<.1);
    for(let i=0;i<100&&!d.remaining;i++)step(11,1);
    assert.equal(d.remaining,duration,'a real lane change should release the boost');
+   const release=(p.speed-base)*2.23694;
    for(let i=0;i<80;i++)step(11);
    const actual=(p.speed-base)*2.23694;
    console.log('Slingshot',level,transmission,actual.toFixed(2),'mph',duration,'s');
-   assert(Math.abs(actual-boost)<.15);
-   for(let i=80;i<=duration*120;i++)step(11);
+   if(level===0)assert(Math.abs(actual-boost)<.15);
+   else assert(actual>release+1&&actual<boost-.15,'realistic boost must build progressively');
+   let peak=actual;
+   for(let i=80;i<=duration*120;i++){step(11);peak=Math.max(peak,(p.speed-base)*2.23694);}
+   assert(peak<=boost+.15&&peak>tow+2,'boost remains useful without exceeding the advertised cap');
    assert.equal(d.remaining,0);assert.equal(d.charge,0);
   }
  }
@@ -126,7 +135,7 @@ function fieldPace(api,level,withWear=false,withDraft=withWear){
  if(withWear){
   const late=cars.slice().sort((a,b)=>b.totalDistance-a.totalDistance).slice(0,8).map(c=>c.id);
   assert(cars.every(c=>c.raceWear.wear>0&&Number.isFinite(c.speed)));
-  const condition=cars.map(c=>api.rivalRacePace(c.raceWear));
+  const condition=cars.map(c=>api.rivalRacePace(c.raceWear)*api.raceCornerSpeed(c.raceWear,max));
   assert(Math.max(...condition)-Math.min(...condition)>.025);
   assert(early.some((id,i)=>id!==late[i]),"Front runners should not stay in the same order");
   console.log("150-second field test: top 8 at 20s",early,"at 150s",late,"pace multiplier range",Math.min(...condition),Math.max(...condition));
@@ -171,30 +180,35 @@ for(const level of [.25,.5,.75,1]){
  const clean=make(39,1,true),hard=make(39,1,true);
  for(let i=0;i<8*60;i++){after.advanceRaceWear(clean,1/60,track.totalLength,.35);after.advanceRaceWear(hard,1/60,track.totalLength,1.25);}
  assert(after.raceGrip(clean)>after.raceGrip(hard));
- assert(after.raceSpeed(clean)>after.raceSpeed(hard));
+ assert.equal(after.raceSpeed(clean),after.raceSpeed(hard));
+ assert(after.raceCornerSpeed(clean,max)>after.raceCornerSpeed(hard,max));
  assert(after.raceGrip(clean)<1);
  for(let id=0;id<39;id++){const p=make(id,.2);after.advanceRaceWear(p,100,86,1);assert.equal(after.rivalRacePace(p),1)}
  const profiles=Array.from({length:39},(_,id)=>make(id,1));
- const before=profiles.map(p=>after.rivalRacePace(p));
+ const before=profiles.map(p=>after.rivalRacePace(p)*after.raceCornerSpeed(p,max));
  for(const p of profiles)after.advanceRaceWear(p,160,track.totalLength*8/160,.55);
- const afterPace=profiles.map(p=>after.rivalRacePace(p));
+ const afterPace=profiles.map(p=>after.rivalRacePace(p)*after.raceCornerSpeed(p,max));
  const losses=before.map((v,i)=>v-afterPace[i]);
  assert(Math.max(...losses)-Math.min(...losses)>.020);
- assert(Math.min(...afterPace)>.91&&Math.max(...afterPace)<1.04);
+ const straightPaces=profiles.map(p=>after.rivalRacePace(p));
+ assert(Math.min(...straightPaces)>.91&&Math.max(...straightPaces)<1.04);
+ assert(afterPace.every((pace,i)=>pace<straightPaces[i]&&pace>.80));
  const typical=make(39,1,true);after.advanceRaceWear(typical,160,track.totalLength*8/160,.65);
- const playerLoss=1-after.raceSpeed(typical),medianLoss=losses.slice().sort((a,b)=>a-b)[19];
+ const playerLoss=1-after.raceCornerSpeed(typical,max),medianLoss=losses.slice().sort((a,b)=>a-b)[19];
  assert(Math.abs(medianLoss-playerLoss)<.015,"Typical AI/player speed loss must be close");
  assert(Math.max(...losses)-playerLoss<.035,"No excessive AI-only fade");
  console.log("Typical player vs median AI loss",playerLoss,medianLoss);
  console.log("Full-distance AI pace loss range",Math.min(...losses),Math.max(...losses));
  console.log("Player grip clean vs hard",after.raceGrip(clean),after.raceGrip(hard));
- // Exercise actual player update with equal conditions and a worn set.
+ // Exercise the actual player speed cap on a flat straight with worn tires.
+ // Wear affects cornering while damage and tire failure reduce top speed.
  function speed(wear){
-  const p=new after.Zc;p.resetForRollingStart(track,"MT");p.s=p.totalDistance=straight.s;p.lateral=0;p.speed=88;p.gear=4;p.raceWear=make(39,1,true);p.raceWear.wear=wear;
-  for(let i=0;i<120;i++)p.update(1/120,{gasAmount:1,steerAxis:0},track,false,0);
+  const flat=Object.create(track);flat.sampleAt=()=>({...straight,curvature:0,bank:0});
+  const p=new after.Zc;p.resetForRollingStart(flat,"MT");p.s=p.totalDistance=straight.s;p.lateral=0;p.speed=88;p.gear=4;p.raceWear=make(39,1,true);p.raceWear.wear=wear;
+  for(let i=0;i<1200;i++)p.update(1/120,{gasAmount:1,steerAxis:0},flat,false,0);
   return p.speed;
  }
- assert(speed(.8)<speed(0));
+ assert(Math.abs(speed(.8)-speed(0))<.1);
  console.log("Actual player speed fresh vs worn",speed(0),speed(.8));
  fieldPace(after,1,true);
 }
@@ -231,8 +245,8 @@ for(const level of [.25,.5,.75,1]){
 {
  const start=changed.indexOf('const oldRaceTitle=realismGame.returnToTitle');
  const end=changed.indexOf('return oldRaceTitle()};',start)+'return oldRaceTitle()};'.length;
- const game={player:{totalLaps:8},aiPack:{cars:Array.from({length:39},(_,id)=>({id}))},season:{},track,phase:'countdown',returnToTitle(){}};
- const ctx={realismGame:game,realism:0,slipstream:require('../drafting.js'),raceWearProfile:after.raceWearProfile};
+ const game={player:{totalLaps:8,startHotLap(){}},aiPack:{cars:Array.from({length:39},(_,id)=>({id}))},season:{session:()=>({mode:'Race'})},hud:{clearHotLap(){}},track,phase:'countdown',returnToTitle(){}};
+ const ctx={realismGame:game,realism:0,slipstream:require('../drafting.js'),raceWearProfile:after.raceWearProfile,document:{body:{classList:{remove(){},toggle(){}}}}};
  vm.runInNewContext(changed.slice(start,end),ctx);
  for(const level of [0,.2,.25,1]){
   ctx.realism=level;
@@ -245,4 +259,10 @@ for(const level of [.25,.5,.75,1]){
   game.season.onRaceStarted(false);game.returnToTitle();assert(!game.player.draftRun);
  }
  console.log('Race starts, resets, solo sessions and season wear threshold passed');
+ ctx.realism=.75;
+ game.player.totalLaps=1;
+ game.season.wearLaps=8;
+ game.season.onRaceStarted(false);
+ assert.equal(game.player.raceWear.length,track.totalLength*8,'test races use a normal event wear distance');
+ assert(game.aiPack.cars.every(car=>car.raceWear.length===track.totalLength*8));
 }

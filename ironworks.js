@@ -1,3 +1,4 @@
+import {skyArt,finishRoad} from './tour-finish.js';
 import {artwork} from "./surfaces.js?v=1";
 import {trackside} from "./trackside.js?v=1";
 import {buildTour,tour} from "./tour.js?v=4";
@@ -94,14 +95,26 @@ export function buildIronworks(T,prototype){
   // A continuous original atmospheric panorama, with a low amber sun and
   // layered thin vapor instead of repetitive opaque ellipse clouds.
   const sky=core.sky;
+  
   const dome=mesh(new Sphere(1280,64,24,0,PI*2,0,PI*.52),new Basic({map:sky,side:T.back,fog:false,depthWrite:false}));
-  dome.position.y=-22;dome.renderOrder=-2;dome.name='Ironworks sunset panorama';
+  dome.material.onBeforeCompile=s=>{
+   s.vertexShader='varying vec3 ironPosW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n ironPosW=position;');
+   s.fragmentShader='varying vec3 ironPosW;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 ironRay=normalize(ironPosW);
+   float discDist=distance(ironRay,normalize(vec3(.61,.224,-.766)));
+   outgoingLight=mix(vec3(.88,.31,.165),outgoingLight,smoothstep(.06,.136,discDist));
+   outgoingLight=pow(outgoingLight,vec3(1.16,1.42,1.04))*vec3(1.53,1.,1.22);
+   outgoingLight+=vec3(1.,.54,.094)*1.34*exp(-discDist*9.)+vec3(2.,1.6,.53)*(1.-smoothstep(.035,.038,discDist));
+   #include <opaque_fragment>`);
+  };
+  t.finishReady=Promise.resolve();dome.position.y=-22;dome.renderOrder=-2;dome.name='Ironworks sunset panorama';
   core.slag.repeat.set(2100/13,2100/13);
   const ground=mesh(new Plane(2100,2100),new Lit({color:0xe9ddd0,map:core.slag}));ground.rotation.x=-PI/2;ground.position.y=-.18;ground.name='Compacted industrial slag and gravel';
   // Stained pale concrete, longitudinal slab seams, rubbered grooves and paint.
   const road=art.pavement();
-  const pavement=new Lit({map:road});
-  t.motionSurface(pavement,t.totalLength/31);
+  const pavement=typeof Image==="undefined"?new Lit({map:road}):finishRoad(T,t,4.25,'1.,.66,.43');
+
+  if(typeof Image==="undefined")t.motionSurface(pavement,t.totalLength/31);
   all(r=>[at(r,-15.6),at(r,15.6)],31,pavement,true);
   const wall=texture(2048,96,(g,w,h)=>{
     const grad=g.createLinearGradient(0,0,0,h);
@@ -307,15 +320,23 @@ export function buildIronworks(T,prototype){
       for(const y of [3,13,21])pipe(x,y,z+19*k,7.2,.58,steel);
     }
   }
+  for(const [x,z] of [[-178,-270],[-143,-292],[204,165],[228,130],[240,88]]){
+    factory(x,z,36,60+z*.024,39,0x983b1e);
+    for(let h of [62,69,77]){
+     pipe(x+10,h/2,z-6,4,h,steel);
+     block(x,h,z,33,1,33,rust);
+     for(let k=-14;k<=14;k+=4)block(x+k,h+1,z+16,1,1,1,0xffb13c,0,'light')
+    }
+  }
   const plumes=[];
   const smoke=texture(128,128,(g,w,h)=>{
     const fill=g.createRadialGradient(64,64,0,64,64,64);
     fill.addColorStop(0,'#eee0cfcc');fill.addColorStop(.48,'#dcbaa765');fill.addColorStop(1,'#b2a6a100');tile(g,0,0,w,h,fill);
   });
   const smokeMat=new Basic({map:smoke,transparent:true,depthWrite:false,side:T.double,forceSinglePass:true});
-  const smokeBatch=new Instances(new Plane(1,1),smokeMat,56);
+  const smokeBatch=new Instances(new Plane(1,1),smokeMat,112);
   smokeBatch.name='Steam plumes';group.add(smokeBatch);
-  for(const [x,z,H] of [[mill-18,-118,90],[mill-22,-97,79],[mill-55,60,108],[mill-49,94,92],[mill-39,127,82],[mill,-8,73],[-75,269,83],[-83,-273,91]]){
+  for(const [x,z,H] of [[mill-18,-118,90],[mill-22,-97,79],[mill-55,60,108],[mill-49,94,92],[mill-39,127,82],[mill,-8,73],[-75,269,83],[-83,-273,91],[-178,-270,119],[-160,-283,111],[-143,-292,126],[-202,-245,98],[204,165,90],[228,130,112],[240,88,119],[225,75,109]]){
     pipe(x,H/2,z,4.6,H,0x994330);
     for(let y=H-35;y<H-2;y+=12)pipe(x,y,z,4.68,5,0xecc195);
     for(let y=14;y<H;y+=14)pipe(x,y,z,5,.8,steel);
@@ -507,7 +528,7 @@ export function trackSelector(game,T){
     canvas?.setAttribute("aria-label",name?name+" practice":originalLabel);
     scene.background=name?new T.Color(def?.fog??0xffc28c):background;
     scene.fog=name?new T.Fog(def?.fog??0xf8bd91,id==="black"?425:180,id==="black"?1450:id==="golden"?1450:840):fog;
-    if(name)day.sun.color.setHex(def?.sun??0xffdaa9);else day.sun.color.copy(sun);
+    if(name)day.sun.color.setHex(def?.sun??0xffc080);else day.sun.color.copy(sun);
     if(id==='iron'||id==='silver'||id==='black')preloadIronTrackGpu(game,next);
     if(id=="golden")preloadGoldenTrackGpu(game,next);
   };

@@ -1,0 +1,1 @@
+export const boards=[[0.102, -1, "crown-county-speed-shop"], [0.144, 1, "porchlight-bar-b-q"], [0.243, -1, "crown-country-motor-hall"], [0.363, 1, "red-jack-motor-oil"], [0.474, -1, "country-bell-biscuits"], [0.525, 1, "roosters-chicken"], [0.684, 1, "scoreline-racing-weekly"], [0.705, 1, "brake-for-pie"], [0.852, -1, "boltway-tools"], [0.924, 1, "udder-chaos"]]

@@ -148,6 +148,24 @@ function makeSite({T,t,mesh,vec}, origin, name, map) {
   }
   function plaza(front,back,half){
     box(front,back,0,.55,-half,half,K.paver,1,12);
+    const edgeHue=name.length%2?0xff399c:0x32efff;
+    for(let side of [-1,1]){
+      let w=Math.min(24,half*.6)+4;
+      if(half<w+7)continue;
+      let z=side>0?w:1-half,Z=side>0?half-1:-w;
+      let a=front+1,top=11+name.length%4;
+      const legends=['STEAK HOUSE','STAR LOUNGE','THE REVUE','CAFE ROYALE','NIGHT MARKET','THEATRE'];
+      sign(legends[(name.length+(side===1?3:0))%6],'OPEN ALL NIGHT',a-2.5,top+2.5,(z+Z)/2,Math.min(25,Z-z),5.7,side>0?'#ff9e51':'#ffe3f1');
+      for(let i=0;i<15;i++){let k=z+(i+.5)*(Z-z)/15;glowbox(a-2.46,a-2.24,top-.61,top-.29,k-.2,k+.2,0xfff3ae)}
+      box(a,a+8,.54,top,z,Z,K.bronze);
+      glazeBox(a,a+8,.58,top-.8,z,Z,{levels:1,pitch:4.4,seed:half+side});
+      box(a-2.1,a+8,top-.8,top+.4,z-.4,Z+.4,K.dark);
+      for(let i=0;i<3;i++)glowbox(a-2.22,a-2.1,top-.66+i*.4,top-.46+i*.4,z-.3,Z+.3,i===1?0xffce67:edgeHue);
+      for(let k=z;k<Z;k+=4.2){
+       box(a-1.6,a-.99,.55,top-.68,k,k+.36,K.gold);
+       glowbox(a-1.67,a-1.58,1,top-.85,k,k+.18,0xffbc50)
+      }
+    }
     // Fluted porte-cochere, steps, reflective gold trim and colored pavement pools.
     const b=front+16,halfW=Math.min(26,half*.66);
     for(let k=0;k<3;k++)box(b-5+k*1.6,b+16,.55,.85+k*.48,-halfW+k*.8,halfW-k*.8,K.granite);
@@ -163,7 +181,7 @@ function makeSite({T,t,mesh,vec}, origin, name, map) {
     if(wa.length){const geo=new T.Geometry();geo.setAttribute('position',new T.Attribute(wa,3));geo.setAttribute('uv',new T.Attribute(wu,2));geo.setAttribute('color',new T.Attribute(wc,3));geo.computeVertexNormals();
       // Light-responsive glass with a subtle self-lit interior encoded in the
       // same glass artwork, not flat neon rectangles or high-cost lights.
-      const m=mesh(geo,new T.Lit({map,emissive:0xdde6ff,emissiveMap:map,emissiveIntensity:.50,vertexColors:true,side:T.double}));m.name=name+' - illuminated glazed bays';m.castShadow=false;m.receiveShadow=true;}
+      const m=mesh(geo,new T.Lit({map,emissive:0xdde6ff,emissiveMap:map,emissiveIntensity:1.45,vertexColors:true,side:T.double}));m.name=name+' - illuminated glazed bays';m.castShadow=false;m.receiveShadow=true;}
     if(g.length){const geo=new T.Geometry();geo.setAttribute('position',new T.Attribute(g,3));geo.setAttribute('color',new T.Attribute(gc,3));const m=mesh(geo,new T.Basic({vertexColors:true,side:T.double}));m.name=name+' - neon trim';m.castShadow=false;m.receiveShadow=false}
   }
   return {quad,box,glazeBox,tile,rim,taper,glow,glowbox,sign,plaza,finish};
@@ -174,9 +192,29 @@ export function buildSilverResorts(api){
   const {T,t,mesh,vec,canvas,stage}=api,atlases=Object.fromEntries(Object.keys(THEMES).map(k=>[k,materialAtlas(canvas,k)])),create=(s,d,name,theme)=>makeSite(api,{...stage(s,d),canvas},name,atlases[theme]);
   const rng=randGen(745883);const window=()=>{let r=rng();return r<.25?K.room:r<.68?K.litroom:r<.87?K.blueroom:K.pinkroom};
   const cyan=0x69eeff,pink=0xff4596,gold=0xffd374;
+  // Hotel wings along the outer ring behind the visitor plazas. Open breaks at the wheel and grandstand.
+  for(const [station,depth,half,floors,theme] of [[181,211,47,12,'violet'],[294,179,59,7,'coral'],[411,171,43,10,'mint'],[559,187,62,11,'aqua'],[739,201,44,9,'coral'],[903,176,69,10,'mint'],[1005,227,45,16,'coral'],[1198,258,54,15,'mint'],[1388,241,63,22,'aqua'],[1551,264,67,17,'violet'],[1715,236,42,13,'mint'],[1134,185,65,12,'violet'],[1294,177,72,18,'coral'],[1450,172,69,21,'violet'],[1641,179,61,10,'aqua']]){
+   const s=create(station,depth,'Hotel wing '+station,theme),h=6+4*floors,c=theme==='violet'?pink:theme==='coral'?gold:cyan;
+   s.box(-19,23,0,1,-half-3,half+3,K.paver);
+   s.box(-12,16,0,h,-half,half,K.granite);
+   s.glazeBox(-12,16,1,h,-half,half,{levels:floors,pitch:5.4,style:'rooms',seed:station});
+   for(let y of [6,h-1,h+1]){s.box(-14,17,y,y+.75,-half-1,half+1,K.bronze);s.glowbox(-14.16,-14,y,y+.53,-half-1,half+1,c)}
+   for(let j=1;j<6;j++){
+    let z=half*(j/3-1);
+    s.box(-14.8,-12,1,h,z-.63,z+.63,K.bronze);
+    s.glowbox(-15.1,-14.82,5,h+.6,z-.35,z+.35,j%2?c:gold)
+   }
+   if(station===1294||station===1641||station===411||station===903){
+    s.taper(2,0,h,h+9,12,22,10,20,K.steel,24,2);
+    for(let r=0;r<3;r++)s.rim(2,0,h+2+r*3,h+2.9+r*3,12,22,1,K.bronze,r===1?gold:c);
+   }
+   s.box(-6,11,h,h+5,-half*.47,half*.47,K.stone);
+   s.glowbox(-6.2,-6,h+4,h+5,-half*.47,half*.47,c);
+   s.finish()
+  }
   // Sunburst motor inn, a broad retro porte-cochere and scalloped mid-century motel wing.
   {
-    const s=create(336,128,'Sunburst Resort','coral');
+    const s=create(336,86,'Sunburst Resort','coral');
     s.plaza(-37,24,56);
     s.box(-2,20,.55,16,-55,55,K.granite);s.box(-2.3,20.3,14.5,16.8,-56,56,K.stone);
     for(let j=0;j<3;j++)for(let i=0;i<21;i++){
@@ -192,7 +230,7 @@ export function buildSilverResorts(api){
   }
   // Diamond pyramid, full reflective panel geometry with basal convention center and illuminated corner ribs.
   {
-    const s=create(650,153,'Neon Pharaoh','aqua');
+    const s=create(650,119,'Neon Pharaoh','aqua');
     s.plaza(-66,52,69);
     s.box(-54,54,.6,13,-61,61,K.granite);s.box(-55,55,12.7,14.5,-62,62,K.bronze);
     const corners=[[-49,-53],[-49,53],[49,53],[49,-53]],apex=[0,91,0],base=14.5;
@@ -209,7 +247,7 @@ export function buildSilverResorts(api){
   }
   // Sweeping crescent hotel rows with actual balcony projections and varied illuminated room bays.
   {
-    const s=create(814,139,'Moonrise Hotel','violet');
+    const s=create(814,94,'Moonrise Hotel','violet');
     s.plaza(-42,38,69);
     s.box(-15,33,.55,12,-65,65,K.granite);s.box(-16,34,11.8,14,-66,66,K.bronze);
     s.glazeBox(-15,33,.65,11.6,-65,65,{pitch:9,seed:891});
@@ -235,7 +273,7 @@ export function buildSilverResorts(api){
   }
   // Separate skyline far behind the moving observation wheel so its silhouetted cabins still read.
   {
-    const s=create(1019,196,'Starlight Arcade','violet');
+    const s=create(1019,151,'Starlight Arcade','violet');
     s.plaza(-20,25,45);
     s.box(-7,35,.55,19,-45,45,K.stone);s.box(-8,36,18.4,20.4,-46,46,K.bronze);
     for(let i=-3;i<=3;i++){const z=i*13;s.box(-8,-7,1,18,z-1.1,z+1.1,K.granite);
@@ -246,26 +284,33 @@ export function buildSilverResorts(api){
   }
   // Tall, splayed sky needle and an illuminated disc globe, visible before the next bend.
   {
-    const s=create(1239,161,'Skylark Needle','aqua');
+    const s=create(1239,96,'Skylark Needle','aqua');
     s.plaza(-43,37,51);
     s.box(-29,29,.55,14,-48,48,K.granite);s.box(-30,30,13.5,15.7,-49,49,K.steel);
     s.glazeBox(-29,29,1,13,-48,48,{pitch:9.2,seed:1239});
-    s.taper(5,0,15,100,10,10,4,4,K.stone,32,9);
+    s.taper(5,0,15,77.0,10,10,4,4,K.stone,32,9);
     // Outer interrupted vertical aluminum rib structure follows tapered core.
     for(let i=0;i<8;i++){const a=i*T2/8,X=Math.cos(a),Z=Math.sin(a);
-      const q=[[(10.2*X)+5,15,10.2*Z],[(4.2*X)+5,100,4.2*Z],[(4.2*X)+5+.92,100,4.2*Z+.75],[(10.2*X)+5+.92,15,10.2*Z+.75]];
+      const q=[[(10.2*X)+5,15,10.2*Z],[(4.2*X)+5,77.0,4.2*Z],[(4.2*X)+5+.92,77.0,4.2*Z+.75],[(10.2*X)+5+.92,15,10.2*Z+.75]];
       s.quad(q,K.steel);if(i%2===0)s.glow(q.map(p=>[p[0]-.05,p[1],p[2]-.04]),cyan)
     }
-    s.taper(5,0,92,101,7,7,27,27,K.steel,48,1);s.taper(5,0,101,112,27,27,27,27,K.dark,48,1);
-    s.rim(5,0,100.5,102,27.5,27.5,1,K.bronze,cyan);
-    s.rim(5,0,110.9,112.1,27.7,27.7,1,K.bronze,pink);
-    s.taper(5,0,112,120,27,27,9,9,K.steel,48,1);s.taper(5,0,120,150,2,2,.35,.35,K.bronze,16,3);
-    s.rim(5,0,141,143,1.5,1.5,.25,K.bronze,pink,16);
+    s.taper(5,0,69.0,78.0,7,7,27,27,K.steel,48,1);s.taper(5,0,78.0,89.0,27,27,27,27,K.dark,48,1);
+    s.rim(5,0,77.5,79.0,27.5,27.5,1,K.bronze,cyan);
+    s.rim(5,0,87.9,89.1,27.7,27.7,1,K.bronze,pink);
+    s.taper(5,0,89.0,97.0,27,27,9,9,K.steel,48,1);s.taper(5,0,97.0,127.0,2,2,.35,.35,K.bronze,16,3);
+    s.rim(5,0,118.0,120.0,1.5,1.5,.25,K.bronze,pink,16);
+    for(const sign of [-1,1]){
+      let z=sign*34;
+      s.taper(-29,z,.7,21,9,11,9,11,K.dark,24,4);
+      for(let j=0;j<4;j++)s.rim(-29,z,14+2*j,14.72+2*j,9.4,11.5,1,K.bronze,j%2?cyan:pink);
+      for(let j=-2;j<=2;j++)s.glowbox(-38.2,-37.8,1,13,z+j*1.7-.2,z+j*1.7+.2,gold)
+    }
+    for(let i=0;i<3;i++)s.glowbox(-30.4,-30,15.8+i*.84,16.2+i*.84,-26,26,i===1?pink:cyan);
     s.sign('SKYLARK','OBSERVATION & SUPPER CLUB',-31,14,0,34,10,'#73edff');s.finish()
   }
   // Finned Art Deco high-rise, a tiered stepped skyline with crowned arches rather than repeated boxes.
   {
-    const s=create(1561,150,'Comet Royale','coral');
+    const s=create(1561,97,'Comet Royale','coral');
     s.plaza(-39,37,66);
     s.box(-24,33,.55,16,-57,57,K.granite);s.box(-25,34,15.3,17.8,-58,58,K.bronze);
     s.glazeBox(-24,33,1.2,14.5,-57,57,{pitch:8.75,seed:1561});
@@ -320,7 +365,7 @@ export function buildSilverResorts(api){
   }
   // Theatre and scalloped convention annex frame the far side of the hero.
   {
-    const s=create(116,223,'Desert Star Theatre','violet');
+    const s=create(116,169,'Desert Star Theatre','violet');
     podium(s,-33,36,50,pink);
     s.taper(14,0,12,54,32,47,29,44,K.amethyst,56,6);
     s.rim(14,0,53.1,55,29.5,44.5,.7,K.bronze,pink,56);
@@ -332,7 +377,7 @@ export function buildSilverResorts(api){
   }
   // Stepped mid-century hotel, sunshade ledges and aerodynamic wing.
   {
-    const s=create(225,146,'Atomic Sands Suites','aqua');
+    const s=create(225,125,'Atomic Sands Suites','aqua');
     podium(s,-28,38,32,cyan);
     liner(s,-7,22,-30,-4,64,10,K.stone);
     liner(s,-15,16,2,30,45,6,K.steel);
@@ -344,7 +389,7 @@ export function buildSilverResorts(api){
   }
   // Continuation behind the eastern grandstand; canopy and pylon remain clear.
   {
-    const s=create(469,140,'Copper Canyon Hotel','coral');
+    const s=create(469,119,'Copper Canyon Hotel','coral');
     podium(s,-38,36,56,gold);
     for(const [z,h,r,kk] of [[-32,63,21,K.gold],[21,78,26,K.amethyst]]){
       const cx=6;
@@ -359,7 +404,7 @@ export function buildSilverResorts(api){
   }
   // Late-lap skyline: illuminated frontage, conical glass crown and terraces.
   {
-    const s=create(1371,127,'Lucky Oasis','mint');
+    const s=create(1371,110,'Lucky Oasis','mint');
     podium(s,-37,33,49,pink);
     liner(s,-12,24,-45,-15,61,9,K.stone);
     s.taper(13,7,12,56,24,29,24,29,K.gold,48,6);

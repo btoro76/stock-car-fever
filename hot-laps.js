@@ -1,7 +1,19 @@
+import {buildGlacier} from './glacier/venue.js';
+import {buildCrown} from './crown/venue.js';
+import {buildLiberty} from './liberty.js';
+import {buildRedrock} from './redrock.js?ridge=2';
+import {buildBeach} from './beach.js?fronds=2';
+import {buildPines} from './pines.js';
 // Local solo prototypes only. Use the approved centerlines from Quick Race.
 // Height knots use lap fraction and metres. Bank zones give roll-in, hold,
 // release, level and signed degrees (positive raises the right edge).
 import {artwork} from './surfaces.js?v=1';
+import {buildMoonshineScenery,prewarmMoonshineGpu} from './moonshine.js';
+import {cityAsphalt,motorSunset,buildMotorCityScenery,prewarmMotorCityGpu} from './motor-city.js';
+import {buildStampedeScenery,prewarmStampedeGpu} from './stampede.js';
+import {installRoadMicrodetail} from './stampede-surface-detail.js';
+import {buildStampedePavement,applyStampedeRoadArtwork,stampedeLighting} from './stampede-lighting.js';
+import {installStampedeCarContact} from './stampede-surface-detail.js';
 
 const profiles={
   'Moonshine Run':{
@@ -143,6 +155,9 @@ export function geometry(T,prototype,course){
   const target=course.miles*1609.344,N=Math.ceil(target/1.35);
   const track=Object.assign(Object.create(prototype),{
     id:course.key,group:new T.Group(),roadHalfWidth:11.75,curbWidth:2,wallOffset:13.75,
+    // Mountain hairpins and the quad oval's tight transitions need more
+    // lateral tire force than the long, banked speedways.
+    cornerDemandScale:course.key==='hot-moonshine'?.58:.30,
     minimapPoints:[],bounds:{minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity},
     tunnelEntry:-2,tunnelExit:-1,tunnelShade:()=>0,shutter:{value:0},tide:{value:0},
     surfaceLight:()=>[1,1,1],updateScenery(){}
@@ -300,14 +315,26 @@ function buildRoad(T,track,course){
 
 export function wrapSelector(game,T,select,courses){
   const prototype=Object.getPrototypeOf(game.track);
+  const hemi=game.scene.children.find(o=>o.isHemisphereLight);
+  const baseHemi=hemi?{intensity:hemi.intensity,color:hemi.color.clone(),ground:hemi.groundColor.clone()}:null;
   let current=null;
   function release(){
     if(!current)return;
+    if(current.id==='hot-stampede'&&baseHemi){hemi.intensity=baseHemi.intensity;hemi.color.copy(baseHemi.color);hemi.groundColor.copy(baseHemi.ground);}
     const resources=new Set();
     current.group.traverse(obj=>{
       if(!obj.isMesh)return;
-      resources.add(obj.geometry);resources.add(obj.material);
-      if(obj.material.map)resources.add(obj.material.map);
+      if(current.id==='hot-moonshine'||current.id==='hot-motor'||current.id==='hot-crown'||current.id==='hot-glacier'||current.id==='hot-liberty'||current.id==='hot-redrock'||current.id==='hot-beach'||current.id==='hot-pines'||current.id==='hot-stampede'){
+        resources.add(obj.geometry);
+        for(const material of Array.isArray(obj.material)?obj.material:[obj.material]){
+          if(!material)continue;
+          resources.add(material);
+          for(const key of ['map','bumpMap','normalMap','alphaMap','emissiveMap'])if(material[key])resources.add(material[key]);
+        }
+      }else{
+        resources.add(obj.geometry);resources.add(obj.material);
+        if(obj.material.map)resources.add(obj.material.map);
+      }
     });
     for(const resource of resources)resource.dispose();
     current=null;
@@ -315,17 +342,368 @@ export function wrapSelector(game,T,select,courses){
   return choice=>{
     const course=courses[choice];
     if(!course){
+      current?.motorRestoreLight?.();current?.pinesRestoreLight?.();current?.beachRestoreLight?.();current?.redrockRestoreLight?.();current?.crownRestoreLight?.();current?.glacierRestoreLight?.();current?.libertyRestoreLight?.();
+      current?.moonshineRestoreLight?.();
+      current?.stampedeRestoreLight?.();
       select(choice);release();return;
     }
     if(current?.id===choice)return;
     const next=geometry(T,prototype,course);
     buildRoad(T,next,course);
+    if(course.key==='hot-liberty')paintVenueWall(next,{key:'liberty'});
+    if(['liberty','redrock','beach','pines'].includes(course.key))paintVenueWall(next,course);
+    if(choice==='hot-moonshine'||choice==='hot-motor'||choice==='hot-pines'||choice==='hot-beach'||choice==='hot-redrock'||choice==='hot-crown'||choice==='hot-glacier'||choice==='hot-liberty'){
+      const road=next.group.children[0];
+      const pavement=buildStampedePavement(T,next);
+      next.motionSurface(pavement,next.totalLength/Math.round(next.totalLength/31));
+      installRoadMicrodetail(pavement,pavement.userData.stampedeAggregate);
+      pavement.color.setHex(0xf2edf0);
+      if(choice==='hot-motor')cityAsphalt(pavement);
+      const reflection={
+        'hot-crown':[.09,.06,.045],'hot-pines':[.127,.146,.153],'hot-moonshine':[.19,.119,.067],
+        'hot-redrock':[.185,.128,.105],'hot-motor':[.45,.196,.082],'hot-glacier':[.1,.14,.18],
+        'hot-beach':[.105,.156,.185],'hot-liberty':[.28,.2,.114]
+      }[choice];
+      if(reflection){
+        const prior=pavement.onBeforeCompile;
+        pavement.onBeforeCompile=function(s,r){
+          prior.call(this,s,r);
+          s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+          float aggregate=smoothstep(.22,.85,stampedeGrit);
+          float grazing=pow(1.-abs(dot(normalize(vViewPosition),normal)),5.);
+          float streak=.5+.5*sin(vMapUv.x*28.+.84*sin(vMapUv.y*.58)+aggregate*.55);
+          outgoingLight=outgoingLight*vec3(.88,.86,.88)+vec3(${reflection.join(',')})*grazing*(.08+aggregate)*(.14+.73*pow(streak,6.));
+          ${choice==="hot-motor"?`vec2 st=vMapUv;
+float rain=texture2D(stampedeAggregate,st*vec2(1.34,10.4)).r;
+float gleam=pow(max(0.,sin(st.x*21.+.72*sin(st.y*.63)+rain)),9.);
+float broken=smoothstep(.28,.79,rain*.56+aggregate*.66);
+vec3 cityRay=normalize(-vViewPosition)*mat3(viewMatrix);
+float shopLights=pow(max(0.,sin(st.y*6.82+st.x*2.+rain*.8)),5.);
+float raking=pow(max(0.,dot(cityRay.xz,normalize(vec2(.38,-1.)))),42.);
+float spot=smoothstep(.29,.79,texture2D(stampedeAggregate,st*vec2(.68,1.7)).r+.1*rain);
+outgoingLight=outgoingLight*vec3(.58,.64,.8)+vec3(1.,.41,.16)*broken*spot*(.07+shopLights*(.13+pow(abs(st.x-.5)*2.,2.)*1.2)+raking*.96)*(.33+.84*grazing)+vec3(1.,.59,.32)*smoothstep(.57,.86,rain)*spot*pow(shopLights,.72)*(.23+1.06*grazing);
+ vec3 cityPos=cameraPosition-vViewPosition*mat3(viewMatrix);
+ float lampSpread=pow(.5+.5*cos(st.x*17.+sin(st.y*1.73)*1.7+rain*.78),11.)*pow(.5+.5*cos(st.y*5.76+.38*st.x),7.);
+ outgoingLight+=vec3(1.,.49,.155)*lampSpread*smoothstep(.36,.76,broken)*(.42+grazing*1.65);`:""}
+          ${choice==="hot-redrock"?`float dust=texture2D(stampedeAggregate,vMapUv*vec2(1.8,9.)).r;
+ float margin=pow(abs(vMapUv.x-.5)*2.,4.);
+ outgoingLight=outgoingLight*vec3(1.08,1.02,1.05)+vec3(.93,.39,.18)*margin*dust*.48+vec3(.23,.18,.15)*smoothstep(.41,.86,dust)*(.24+grazing);
+ vec3 sandstoneRay=normalize(-vViewPosition)*mat3(viewMatrix);
+ float desertSun=pow(max(0.,dot(normalize(sandstoneRay.xz),normalize(vec2(-.68,.46)))),65.);
+ outgoingLight+=vec3(.91,.51,.24)*desertSun*(.10+dust)*(.13+grazing*.78)*smoothstep(.31,.71,aggregate);
+ float scattered=texture2D(stampedeAggregate,vMapUv*vec2(.38,1.9)).r;
+ outgoingLight+=vec3(.85,.45,.23)*smoothstep(.33,.8,dust)*smoothstep(.43,.78,scattered)*grazing*(.2+.8*streak);
+ float sunSkim=pow(max(0.,dot(normalize(sandstoneRay.xz),normalize(vec2(-1.,-.38)))),52.);
+ outgoingLight+=vec3(.97,.61,.35)*(.19+sunSkim*1.4)*(.18+grazing)*smoothstep(.34,.69,dust)*(.16+.94*aggregate);`:""}
+          ${choice==="hot-beach"?`float shell=texture2D(stampedeAggregate,vMapUv*vec2(1.56,10.)).r;outgoingLight=outgoingLight*1.27+vec3(.27,.345,.48)*smoothstep(.43,.78,shell)*(.15+grazing);`:""}
+          ${choice==="hot-pines"?`float pineFlake=texture2D(stampedeAggregate,vMapUv*vec2(.76,4.21)).r;
+            vec3 sunray=normalize(-vViewPosition)*mat3(viewMatrix);
+            float litLane=pow(max(0.,dot(sunray,normalize(vec3(-.68,.15,.4)))),7.);
+            outgoingLight+=vec3(.26,.153,.075)*(.18+litLane)*smoothstep(.38,.75,pineFlake);`:""}
+          ${choice==="hot-liberty"?`float portGrain=texture2D(stampedeAggregate,vMapUv*vec2(1.2,8.16)).r;
+          float sideLamp=pow(abs(vMapUv.x-.5)*2.,2.);
+          outgoingLight=outgoingLight*vec3(1.03,.93,1.1)+vec3(1.,.48,.12)*grazing*pow(portGrain,4.)*(.16+1.45*sideLamp)*(.29+aggregate);
+          outgoingLight+=vec3(.34,.13,.11)*smoothstep(.5,.76,portGrain)*grazing*streak;`:""}
+          ${choice==="hot-glacier"?`float quartz=texture2D(stampedeAggregate,vMapUv*vec2(.87,7.4)).r;
+          outgoingLight=outgoingLight*vec3(1.09,1.04,1.)+vec3(.32,.188,.103)*pow(quartz,3.)*(.26+.64*grazing);`:""}
+          ${choice==="hot-crown"?`vec3 crownRay=normalize(-vViewPosition)*mat3(viewMatrix);
+vec2 st=vec2(vMapUv.x,vMapUv.y);
+float sideShade=smoothstep(.1,.55,abs(st.x-.5));
+float patchShade=texture2D(stampedeAggregate,st*.36).r;
+float twig=texture2D(stampedeAggregate,st*.87).r;
+float leafShade=smoothstep(.39,.62,.44*twig+.56*patchShade+.11*sideShade);
+outgoingLight*=vec3(.88,.83,.85)*(1.-(.18+.38*sideShade)*leafShade);
+float wetStone=texture2D(stampedeAggregate,st*vec2(1.6,7.86)).r;
+outgoingLight+=vec3(1.26,.67,.32)*grazing*(.25+.75*aggregate)*smoothstep(.48,.74,wetStone)*(.21+.79*pow(max(0.,dot(normalize(crownRay.xz),normalize(vec2(.18,1.)))),8.));
+float mid=sin(st.y*4.27-st.x*2.4+patchShade)*.5+.5;
+float soft=smoothstep(.44,.64,.5*patchShade+.3*mid+.2*twig);
+outgoingLight*=1.-.66*soft*sideShade;
+outgoingLight+=vec3(.99,.47,.18)*grazing*pow(aggregate,6.)*(1.-soft);
+float glint=pow(max(0.,dot(normalize(crownRay.xz),normalize(vec2(.18,1.)))),125.);
+outgoingLight+=vec3(16.,7.8,2.41)*grazing*pow(aggregate,3.)*(.014+glint)*(.11+2.8*smoothstep(.49,.69,wetStone))*(1.-leafShade*.82);`:""}
+          #include <opaque_fragment>`)
+        };
+        pavement.customProgramCacheKey=()=>choice+'-aggregate-v2'
+      }
+      road.material.map.dispose();
+      road.material.dispose();
+      road.material=pavement;
+      road.receiveShadow=true;
+      if(choice==='hot-moonshine')buildMoonshineScenery(T,next,game.player);
+    }
+    if(choice==='hot-crown')buildCrown(T,next);
+    if(choice==='hot-glacier')buildGlacier(T,next,game.renderer);
+    if(choice==='hot-liberty')buildLiberty(T,next);
+    if(choice==='hot-redrock')buildRedrock(T,next);
+    if(choice==='hot-beach')buildBeach(T,next);
+    if(choice==='hot-pines')buildPines(T,next,game.player);
+    if(choice==='hot-motor')buildMotorCityScenery(T,next,game.player);
+    if(choice==='hot-stampede'){applyStampedeRoadArtwork(T,next);buildStampedeScenery(T,next,game.player);}
+    current?.motorRestoreLight?.();current?.pinesRestoreLight?.();current?.beachRestoreLight?.();current?.redrockRestoreLight?.();current?.crownRestoreLight?.();current?.glacierRestoreLight?.();current?.libertyRestoreLight?.();
+    current?.moonshineRestoreLight?.();
+    current?.stampedeRestoreLight?.();
     select(false);release();
     game.scene.remove(game.track.group);
     game.track=current=next;
     game.scene.add(next.group);
     game.scene.background=new T.Color(0xb4d9ed);
     game.scene.fog=new T.Fog(0xb4d9ed,235,970);
+    if(choice==='hot-moonshine'){
+      game.scene.background=new T.Color(0xb9d7e9);
+      game.scene.fog=new T.Fog(0x8297bc,680,2290);
+      const day=game.daylight;
+      const axis=day.axis.clone(),color=day.sun.color.clone(),intensity=day.sun.intensity;
+      function setDirection(direction){
+        day.axis.copy(direction).normalize();
+        day.right.crossVectors(new T.Vec(0,1,0),day.axis).normalize();
+        day.up.crossVectors(day.axis,day.right);
+      }
+      setDirection(new T.Vec(.96,.43,-.24));
+      day.sun.color.setHex(0xffe1b5);
+      day.sun.intensity=4.2;
+      if(hemi){
+        hemi.color.setHex(0xd0e3ff);
+        hemi.groundColor.setHex(0xffc392);
+        hemi.intensity=1.74;
+      }
+      next.moonshineRestoreLight=()=>{
+        setDirection(axis);
+        day.sun.color.copy(color);
+        day.sun.intensity=intensity;
+        if(hemi){
+          hemi.color.copy(baseHemi.color);
+          hemi.groundColor.copy(baseHemi.ground);
+          hemi.intensity=baseHemi.intensity;
+        }
+      };
+      prewarmMoonshineGpu(game,next);
+    }
+    if(choice==='hot-pines'){
+      game.scene.background=new T.Color(0xb9d7e9);
+      game.scene.fog=new T.Fog(0x96c9f3,290,1560);
+      const day=game.daylight;
+      const axis=day.axis.clone(),color=day.sun.color.clone(),intensity=day.sun.intensity;
+      function setDirection(direction){
+        day.axis.copy(direction).normalize();
+        day.right.crossVectors(new T.Vec(0,1,0),day.axis).normalize();
+        day.up.crossVectors(day.axis,day.right);
+      }
+      setDirection(new T.Vec(-.68,.7,.4));
+      day.sun.color.setHex(0xffecd1);
+      day.sun.intensity=4.2;
+      if(hemi){
+        hemi.color.setHex(0xd0e3ff);
+        hemi.groundColor.setHex(0xffc392);
+        hemi.intensity=1.74;
+      }
+      next.pinesRestoreLight=()=>{
+        setDirection(axis);
+        day.sun.color.copy(color);
+        day.sun.intensity=intensity;
+        if(hemi){
+          hemi.color.copy(baseHemi.color);
+          hemi.groundColor.copy(baseHemi.ground);
+          hemi.intensity=baseHemi.intensity;
+        }
+      };
+      
+    }
+    if(choice==='hot-beach'){
+      game.scene.background=new T.Color(0xb9d7e9);
+      game.scene.fog=new T.Fog(0x9cdef9,360,1340);
+      const day=game.daylight;
+      const axis=day.axis.clone(),color=day.sun.color.clone(),intensity=day.sun.intensity;
+      function setDirection(direction){
+        day.axis.copy(direction).normalize();
+        day.right.crossVectors(new T.Vec(0,1,0),day.axis).normalize();
+        day.up.crossVectors(day.axis,day.right);
+      }
+      setDirection(new T.Vec(.55,.82,.38));
+      day.sun.color.setHex(0xfff1dd);
+      day.sun.intensity=4.2;
+      if(hemi){
+        hemi.color.setHex(0xd0e3ff);
+        hemi.groundColor.setHex(0xffc392);
+        hemi.intensity=1.74;
+      }
+      next.beachRestoreLight=()=>{
+        setDirection(axis);
+        day.sun.color.copy(color);
+        day.sun.intensity=intensity;
+        if(hemi){
+          hemi.color.copy(baseHemi.color);
+          hemi.groundColor.copy(baseHemi.ground);
+          hemi.intensity=baseHemi.intensity;
+        }
+      };
+      
+    }
+    if(choice==='hot-redrock'){
+      game.scene.background=new T.Color(0xb9d7e9);
+      game.scene.fog=new T.Fog(0xc79483,244,1510);
+      const day=game.daylight;
+      const axis=day.axis.clone(),color=day.sun.color.clone(),intensity=day.sun.intensity;
+      function setDirection(direction){
+        day.axis.copy(direction).normalize();
+        day.right.crossVectors(new T.Vec(0,1,0),day.axis).normalize();
+        day.up.crossVectors(day.axis,day.right);
+      }
+      setDirection(new T.Vec(-.68,.49,.46));
+      day.sun.color.setHex(0xffe3bf);
+      day.sun.intensity=4.2;
+      if(hemi){
+        hemi.color.setHex(0xd0e3ff);
+        hemi.groundColor.setHex(0xffaf7b);
+        hemi.intensity=1.74;
+      }
+      next.redrockRestoreLight=()=>{
+        setDirection(axis);
+        day.sun.color.copy(color);
+        day.sun.intensity=intensity;
+        if(hemi){
+          hemi.color.copy(baseHemi.color);
+          hemi.groundColor.copy(baseHemi.ground);
+          hemi.intensity=baseHemi.intensity;
+        }
+      };
+      
+    }
+    if(choice==='hot-crown'){
+      game.scene.background=new T.Color(0x101635);
+      game.scene.fog=new T.Fog(0xf6b39a,160,930);
+      const day=game.daylight;
+      const axis=day.axis.clone(),color=day.sun.color.clone(),intensity=day.sun.intensity;
+      function setDirection(direction){
+        day.axis.copy(direction).normalize();
+        day.right.crossVectors(new T.Vec(0,1,0),day.axis).normalize();
+        day.up.crossVectors(day.axis,day.right);
+      }
+      setDirection(new T.Vec(-.66,.37,-.58));
+      day.sun.color.setHex(0xffb466);
+      day.sun.intensity=4.94;
+      if(hemi){
+        hemi.color.setHex(0xffeddd);
+        hemi.groundColor.setHex(0xe0b589);
+        hemi.intensity=1.67;
+      }
+      next.crownRestoreLight=()=>{
+        setDirection(axis);
+        day.sun.color.copy(color);
+        day.sun.intensity=intensity;
+        if(hemi){
+          hemi.color.copy(baseHemi.color);
+          hemi.groundColor.copy(baseHemi.ground);
+          hemi.intensity=baseHemi.intensity;
+        }
+      };
+      
+    }
+    if(choice==='hot-glacier'){
+      game.scene.background=new T.Color(0x49aaf8);
+      game.scene.fog=new T.Fog(0xa4d4ff,270,3450);
+      const priorFar=game.camera.far;game.camera.far=4350;game.camera.updateProjectionMatrix();const day=game.daylight;
+      const axis=day.axis.clone(),color=day.sun.color.clone(),intensity=day.sun.intensity;
+      function setDirection(direction){
+        day.axis.copy(direction).normalize();
+        day.right.crossVectors(new T.Vec(0,1,0),day.axis).normalize();
+        day.up.crossVectors(day.axis,day.right);
+      }
+      setDirection(new T.Vec(-.77,.69,.28));
+      day.sun.color.setHex(0xfff4ec);
+      day.sun.intensity=3.86;
+      if(hemi){
+        hemi.color.setHex(0xd6edff);
+        hemi.groundColor.setHex(0x9c9eaa);
+        hemi.intensity=1.67;
+      }
+      next.glacierRestoreLight=()=>{
+        game.camera.far=priorFar;game.camera.updateProjectionMatrix();setDirection(axis);
+        day.sun.color.copy(color);
+        day.sun.intensity=intensity;
+        if(hemi){
+          hemi.color.copy(baseHemi.color);
+          hemi.groundColor.copy(baseHemi.ground);
+          hemi.intensity=baseHemi.intensity;
+        }
+      };
+      
+    }
+    if(choice==='hot-liberty'){
+      game.scene.background=new T.Color(0x101635);
+      game.scene.fog=new T.Fog(0x283664,360,2700);
+      const day=game.daylight;
+      const axis=day.axis.clone(),color=day.sun.color.clone(),intensity=day.sun.intensity;
+      function setDirection(direction){
+        day.axis.copy(direction).normalize();
+        day.right.crossVectors(new T.Vec(0,1,0),day.axis).normalize();
+        day.up.crossVectors(day.axis,day.right);
+      }
+      setDirection(new T.Vec(-.485,.325,-1));
+      day.sun.color.setHex(0xb7cdff);
+      day.sun.intensity=1.72;
+      if(hemi){
+        hemi.color.setHex(0xa2bcff);
+        hemi.groundColor.setHex(0xd59482);
+        hemi.intensity=1.28;
+      }
+      next.libertyRestoreLight=()=>{
+        setDirection(axis);
+        day.sun.color.copy(color);
+        day.sun.intensity=intensity;
+        if(hemi){
+          hemi.color.copy(baseHemi.color);
+          hemi.groundColor.copy(baseHemi.ground);
+          hemi.intensity=baseHemi.intensity;
+        }
+      };
+      
+    }
+    if(choice==='hot-motor'){
+      game.scene.background=new T.Color(0xffb56f);
+      game.scene.fog=new T.Fog(0xe28477,430,1460);
+      motorSunset(game,T,next,hemi);
+      prewarmMotorCityGpu(game,next);
+    }
+    if(choice==='hot-stampede'){
+      game.scene.background=new T.Color(0xeb9764);
+      game.scene.fog=new T.Fog(0xeb9764,620,1680);
+      stampedeLighting(game,T,next,hemi);
+      installStampedeCarContact(T,game,next);
+      prewarmStampedeGpu(game,next);
+    }
     document.title='Stock Car Fever — '+course.name;
   };
+}
+
+
+// Keep venue branding separate from the shared course geometry.
+function paintVenueWall(track,course){
+  const w=1024,h=96;
+  const boundary=track.group.children.find(b=>b.material?.map?.image?.width===w&&b.material.map.image.height===h)?.material.map;
+  if(!boundary)throw new Error("Venue wall missing");
+  const ctx=boundary.image.getContext('2d');
+    if(course.key==='liberty'){
+      ctx.fillStyle='#153278';ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#ef311c';ctx.fillRect(0,0,w,10);ctx.fillRect(0,86,w,10);
+      ctx.fillStyle='#ffffd9';ctx.font='italic 900 62px Arial';ctx.textAlign='center';ctx.fillText('★   PORT LIBERTY   ★',512,70);
+    }
+    if(course.key==='redrock'){
+      ctx.fillStyle='#a82f14';ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#ffae23';ctx.fillRect(0,0,w,10);ctx.fillRect(0,86,w,10);
+      ctx.fillStyle='#fff5dc';ctx.font='italic 900 59px Arial';ctx.textAlign='center';ctx.fillText('RED ROCK CANYON',512,69);
+      for(const left of [35,824])for(let i=0;i<7;i++)for(let j=0;j<3;j++)if((i+j)%2===0)ctx.fillRect(left+i*23,14+j*23,23,23);
+    }
+    if(course.key==='beach'){
+      ctx.fillStyle='#0087a2';ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#fc3270';ctx.fillRect(0,0,w,13);
+      ctx.fillStyle='#ffca36';ctx.fillRect(0,84,w,12);
+      ctx.fillStyle='#fffdec';ctx.font='italic 900 61px Arial';ctx.textAlign='center';ctx.fillText('COCONUT BEACH',512,70);
+    }
+    if(course.key==='pines'){
+      ctx.fillStyle='#006040';ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#fff3d5';ctx.font='italic 900 64px Arial';ctx.textAlign='center';ctx.fillText('THREE PINES',512,71);
+      for(let x of [70,800])for(let i=0;i<6;i++)for(let j=0;j<3;j++)if((i+j)%2===0){ctx.fillStyle=i<3?'#ffe084':'#ffffff';ctx.fillRect(x+i*24,12+j*24,24,24)}
+    }
+
+  boundary.needsUpdate=true;
 }

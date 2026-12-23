@@ -128,8 +128,10 @@ dialog.fever::backdrop{background:#000a22ad;backdrop-filter:blur(5px)}
 .fever .title-art h1{width:63cqw;filter:drop-shadow(.35cqw .65cqw .32cqw #021033ad)}
 .fever .launch{padding:2.35cqw 6.4cqw 2.85cqw;gap:2cqw}
 .fever .launch .actions:first-child button{flex:1;min-height:7.7cqw;font-size:3.62cqw}
-.fever #btn-season{flex-direction:column;gap:.35cqw}
-.fever #season-subtitle{color:var(--ice);font:400 1.65cqw/1 var(--normal);letter-spacing:.02em}
+body:not([data-single]) .fever .launch .actions:first-child #btn-start{font-size:3cqw}
+body:not([data-single]) #btn-start>span{white-space:nowrap;gap:.35em}
+.fever :is(#btn-season,#btn-season-test){flex-direction:column;gap:.35cqw}
+.fever :is(#season-subtitle,#season-test-subtitle){color:var(--ice);font:400 1.3cqw/1 var(--normal);letter-spacing:.02em}
 .fever .launch .utility{width:100%}
 .fever .launch .utility button{font-size:2.82cqw}
 .fever .launch #btn-track-practice{flex-grow:1.26}
@@ -217,6 +219,8 @@ body[data-single] .launch .actions:first-child{width:70%;align-self:center}
 .fever .pager button{--cut:.6cqw;--bezel:.35cqw;min-width:9cqw;min-height:4.3cqw;font-size:2.1cqw}
 .fever #season-history,.fever .result-body{height:48cqw;gap:1.55cqw}
 .fever #rounds button,.fever #race-result-tabs button{min-height:5cqw;font-size:2.45cqw;--cut:.73cqw}
+.fever #rounds button{padding-inline:.75cqw}
+.fever #rounds #round-0{flex-grow:1.3}
 .fever #season-history footer{justify-content:space-between}
 .fever #season-history footer button#season-history-back{flex:0 0 39%}
 .fever #season-history:not(:has(#history-empty[hidden])) #rounds{display:none}
@@ -237,13 +241,52 @@ body[data-single] .launch .actions:first-child{width:70%;align-self:center}
 .fever .result-body .actions #race-order{flex-grow:1.25}
 .fever .season-results .finish-stats,.fever .practice-results .finish-stats .stat-row:nth-child(2),
 .fever:not(:has(.solo-results)) .finish-stats .stat-row:nth-child(4),.fever .solo-results .finish-stats .stat-row:nth-child(3):has(span:empty){display:none}
-.fever #lap-results{list-style:none;display:grid;grid-template-rows:repeat(var(--rows,4),1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:.6cqw;flex:1}
-.fever #lap-results li{display:flex;align-items:center;justify-content:space-between;padding:.25cqw 1.2cqw;font:400 2.42cqw/1 var(--wide);background:#103879}
-.fever #lap-results li b{font:400 2.1cqw/1 var(--thin);color:var(--ice)}
-.fever #lap-results li b:before{content:'LAP '}
-.fever #lap-results .fastest{color:var(--navy);background:var(--gold)}
-.fever #lap-results .fastest b{color:inherit}
-.fever #lap-results .fastest b:after{content:' ★';font-family:Arial,sans-serif}
+.fever .race-data{--lap-columns:.60fr 1.48fr 1.13fr .84fr .84fr}
+.fever .scored-practice-results .result-body{height:auto;min-height:48cqw}
+.fever .scored-practice-results .result-columns{flex:1 0 auto;min-height:auto}
+.fever .scored-practice-results .summary,.fever .scored-practice-results .race-data{min-height:auto}
+.fever .scored-practice-results .summary{gap:.85cqw}
+.fever .scored-practice-results .race-data{--lap-columns:.52fr 1.52fr 1.05fr 1.08fr .74fr .74fr .75fr}
+.fever .scored-practice-results .lap-drift-header,.fever .scored-practice-results .lap-score-header{display:block}
+.fever .scored-practice-results .summary .flame{font-size:6.45cqw;white-space:nowrap}
+.fever .scored-practice-results .place{gap:.85cqw}
+.fever .scored-practice-results .finish-stats .stat-row:nth-child(2){display:flex}
+.fever .scored-practice-results .finish-stats{min-height:7.4cqw;padding-block:.7cqw}
+.fever #practice-score-result{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:.6cqw;border-top:1px solid #91c1ff63;padding-top:.8cqw}
+.fever #practice-score-result>div{display:grid;gap:.45cqw}
+.fever #practice-score-result>div+div{border-left:1px solid #91c1ff63;padding-left:1.1cqw}
+.fever #practice-score-result span{font:400 1.44cqw/1.1 var(--thin);text-transform:uppercase;color:var(--ice)}
+.fever #practice-score-result strong{font:400 2.65cqw/1 var(--wide);white-space:nowrap}
+.fever #practice-score-result #practice-best-score{color:var(--gold)}
+.fever #lap-results-header,.fever #lap-results li{
+  display:grid;grid-template-columns:var(--lap-columns);align-items:center;gap:.65cqw;
+  padding:.24cqw .9cqw;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums
+}
+.fever #lap-results-header{
+  min-height:2.35cqw;font:400 clamp(12px,1.45cqw,21px)/1 var(--thin);
+  color:var(--ice);background:#071d45;border:1px solid #78abeb;border-top:2px solid var(--ice)
+}
+.fever #lap-results-header>span:first-child,.fever #lap-results .lap-number{text-align:left}
+.fever #lap-results-header:has(+ #lap-results:is(.hidden,[hidden],:empty)){display:none}
+.fever #lap-results{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(2.45cqw,auto);gap:.32cqw;align-content:start;flex:1}
+.fever #lap-results li{font:400 clamp(13px,1.75cqw,28px)/1.05 var(--normal);background:#103879;color:white;border-left:2px solid #609adc}
+.fever #lap-results .lap-number{font:400 .95em/1 var(--strong);color:var(--ice)}
+.fever #lap-results .fastest{color:var(--navy);background:linear-gradient(#fff289,var(--gold));border-color:#f0911e}
+.fever #lap-results .fastest .lap-number{color:inherit}
+.fever #lap-results .lap-score{font-family:var(--strong);color:var(--gold)}
+.fever #lap-results .fastest .lap-score{color:inherit}
+.fever #lap-results .fastest .lap-number:after{content:' ★';font:700 .75em/1 Arial,sans-serif}
+/* The original standalone arcade still emits its two-cell timing rows. */
+body[data-single] .fever #lap-results{grid-template-rows:repeat(var(--rows,4),1fr);grid-auto-flow:column;grid-auto-columns:1fr;grid-auto-rows:auto;grid-template-columns:none;gap:.6cqw;align-content:stretch}
+body[data-single] .fever #lap-results li{display:flex;align-items:center;justify-content:space-between;padding:.25cqw 1.2cqw;font:400 2.42cqw/1 var(--wide);background:#103879;border-left:0}
+body[data-single] .fever #lap-results li b{font:400 2.1cqw/1 var(--thin);color:var(--ice)}
+body[data-single] .fever #lap-results li b:before{content:'LAP '}
+body[data-single] .fever #lap-results .fastest{color:var(--navy);background:var(--gold)}
+body[data-single] .fever #lap-results .fastest b{color:inherit}
+body[data-single] .fever #lap-results .fastest b:after{content:' ★';font-family:Arial,sans-serif}
+body[data-single] .fever #lap-results:has(>li:nth-child(2):last-child){grid-template-rows:1fr 1fr;grid-auto-flow:row;gap:1.4cqw}
+body[data-single] .fever #lap-results:has(>li:nth-child(2):last-child) li{font-size:4.55cqw;padding:0 4cqw}
+body[data-single] .fever #lap-results:has(>li:nth-child(2):last-child) b{font-size:3.36cqw}
 .fever #no-laps{color:var(--ice);font-size:2.7cqw}
 .fever #race-results-panel:not(.hidden)~#no-laps{display:none}
 .fever .solo-results .place{background:linear-gradient(#00163326,#041744ec),var(--course,url('../tracks/parkway.webp')) center/cover;justify-content:center;gap:2cqw}
@@ -252,11 +295,6 @@ body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidd
 body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidden])) .stat-row{min-width:45%}
 body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidden])) .stat-row:nth-child(odd){border:0}
 .fever .solo-results .stats span:first-child{font-size:1.54cqw}
-.fever #lap-results:has(>li:nth-child(2):last-child){
-  grid-template-rows:1fr 1fr;grid-auto-flow:row;gap:1.4cqw
-}
-.fever #lap-results:has(>li:nth-child(2):last-child) li{font-size:4.55cqw;padding:0 4cqw}
-.fever #lap-results:has(>li:nth-child(2):last-child) b{font-size:3.36cqw}
 .fever .finish-stats .stat-row span:last-child{font-size:2.66cqw;white-space:nowrap}
 /* Pause, device help and setup */
 .fever #pause-actions{display:flex;padding:3.25cqw 4cqw 4.4cqw;gap:3.25cqw}
@@ -277,6 +315,7 @@ body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidd
 .fever .bindings:where(:has(>div:nth-child(8))) div{min-height:3.55cqw}
 .fever .liner{align-self:center;text-align:left;font-size:1.85cqw;line-height:1.23}
 .fever .liner .signature{width:38%;float:left;margin-right:5%;margin-top:1cqw}
+.fever .music-credits-copy{display:flow-root}
 .fever .liner h3{font:400 3.85cqw/1 var(--strong);text-transform:uppercase}
 .fever .liner small{display:block;font-size:1.7cqw;letter-spacing:.075em;color:var(--ice);text-transform:uppercase;margin-bottom:.55cqw}
 .fever .liner small:last-of-type{margin-top:1.9cqw}
@@ -298,17 +337,17 @@ body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidd
 #race-settings footer{position:relative;display:flex;justify-content:center}
 #race-settings #settings-note{position:absolute;left:0;top:50%;transform:translateY(-50%);width:28%;text-align:center;color:var(--gold);font-size:1.72cqw;line-height:1.15;text-wrap:balance}
 #race-settings.deferred .tune-row{padding-block:.32cqw;min-height:5.42cqw}
-/* Quick Race uses the same card for each entry. Practice keeps the photo and lap tag. */
+/* Quick Race and Track Practice use the same fourteen playable circuit cards. */
 #course-grid{display:contents}
-#planned-courses,.fever .course-outline{display:none}
-#season-panel[data-view=quick]{width:min(100%,156dvh,1720px)}
-[data-view=quick] #practice-tracks{padding:1.8cqw 3cqw 2cqw;gap:1.5cqw}
-[data-view=quick] #course-grid{
+.fever .course-outline{display:none}
+#season-panel:is([data-view=quick],[data-view=tracks]){width:min(100%,156dvh,1720px)}
+:is([data-view=quick],[data-view=tracks]) #practice-tracks{padding:1.8cqw 3cqw 2cqw;gap:1.5cqw}
+:is([data-view=quick],[data-view=tracks]) #course-grid{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   grid-auto-flow:column;grid-template-rows:repeat(7,5.16cqw);gap:.68cqw 1.25cqw
 }
-[data-view=quick] :is(#courses,#planned-courses){display:contents}
-[data-view=quick] #course-grid .course{
+:is([data-view=quick],[data-view=tracks]) #courses{display:contents}
+:is([data-view=quick],[data-view=tracks]) #course-grid .course{
   --shape:polygon(.8cqw 0,100% 0,calc(100% - .8cqw) 100%,0 100%);
   --chrome:linear-gradient(#baddff,#6594dd 50%,#3869bd);
   --panel:linear-gradient(180deg,#224d95,#0c2b65 65%,#0b2250);
@@ -317,40 +356,26 @@ body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidd
   align-items:center;min-height:0;gap:1.25cqw;padding:0 1.65cqw 0 1.42cqw;
   text-align:left;text-transform:uppercase
 }
-[data-view=quick] .course::before,[data-view=quick] .course::after{
+:is([data-view=quick],[data-view=tracks]) .course::before,:is([data-view=quick],[data-view=tracks]) .course::after{
   content:'';position:absolute;inset:0;clip-path:var(--shape);background:var(--chrome);z-index:-2
 }
-[data-view=quick] #course-grid .course::after{
+:is([data-view=quick],[data-view=tracks]) #course-grid .course::after{
   inset:1px;z-index:-1;box-shadow:none;
   background:linear-gradient(99deg,var(--stripe) 0 1.15cqw,#031533 1.2cqw var(--tile),#a2cfff36 var(--tile) calc(var(--tile) + 1px),transparent calc(var(--tile) + 1.5px)),var(--panel)
 }
-[data-view=quick] .course :is(.tag,i){display:none}
-[data-view=quick] .course .course-outline{
+:is([data-view=quick],[data-view=tracks]) .course :is(.tag,i){display:none}
+:is([data-view=quick],[data-view=tracks]) .course .course-outline{
   display:block;width:100%;height:3.83cqw;stroke:var(--stripe);fill:none;stroke-width:20;stroke-linejoin:round
 }
-[data-view=quick] .course>span{display:grid;gap:.22cqw;justify-content:stretch}
-[data-view=quick] .course strong{font-size:2.33cqw}
-[data-view=quick] .course small{font-size:1.17cqw;line-height:1.1}
-[data-view=quick] #planned-courses .course{
-  --stripe:#9dc8f1;--chrome:#4a6da6;--panel:linear-gradient(#143365,#091d42);
-  color:#e1edff;outline:none
-}
-[data-view=quick] #planned-courses .course small{color:#c3d7f8}
-#planned-courses .solo-preview{display:contents}
-[data-view=quick] #planned-courses button.course:is(:hover,:focus){
-  --stripe:#ffda39;--panel:linear-gradient(180deg,#27549b,#0b2356);color:white;
-  outline:2px solid #91edff;outline-offset:1px
-}
-[data-view=quick] #planned-courses button.course:is(:hover,:focus) small{color:var(--gold)}
-[data-view=quick] #course-grid #planned-courses .course::after{
-  background:repeating-linear-gradient(135deg,#ffdb30 0 .58cqw,#07112b .58cqw 1.16cqw) right / 1.85cqw 100% no-repeat,
-    linear-gradient(99deg,#051633 0 var(--tile),transparent calc(var(--tile) + 1px)),var(--panel)
-}
+:is([data-view=quick],[data-view=tracks]) .course>span{display:grid;gap:.22cqw;justify-content:stretch}
+:is([data-view=quick],[data-view=tracks]) .course strong{font-size:2.33cqw}
+:is([data-view=quick],[data-view=tracks]) .course small{font-size:1.17cqw;line-height:1.1}
+:is([data-view=quick],[data-view=tracks]) .course-distance{font-family:var(--thin);color:var(--ice);white-space:nowrap}
 /* Keep the copy readable in narrow desktop windows. */
 @media (max-width:960px) and (max-aspect-ratio:6/5) and (pointer:fine){
- [data-view=quick] #course-grid{grid-template-rows:repeat(7,7.3cqw)}
- [data-view=quick] .course strong{font-size:2.8cqw}
- [data-view=quick] .course small{font-size:1.62cqw}
+ :is([data-view=quick],[data-view=tracks]) #course-grid{grid-template-rows:repeat(7,7.3cqw)}
+ :is([data-view=quick],[data-view=tracks]) .course strong{font-size:2.8cqw}
+ :is([data-view=quick],[data-view=tracks]) .course small{font-size:1.62cqw}
 }
 /* Desktop menus scale to both viewport dimensions, even in a narrow split
    window. Reserve stacked panels and larger tap targets for small touchscreens. */
@@ -379,7 +404,10 @@ body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidd
  .fever button.primary,.fever #season-home #season-continue,.fever .result-body .actions .primary,.fever .launch .actions:first-child button{min-height:max(52px,12.5cqw);font-size:5.45cqw}
  .fever .primary span{gap:.23em}
  .fever .primary span:before,.fever .primary span:after{display:none}
- .fever #season-subtitle{font-size:2.45cqw}
+ .fever :is(#season-subtitle,#season-test-subtitle){font-size:2.45cqw}
+ body:not([data-single]) .fever .launch .actions:first-child{display:grid;grid-template-columns:1fr 1fr}
+ body:not([data-single]) .fever .launch .actions:first-child #btn-start{font-size:5.45cqw}
+ .fever #btn-season-test{grid-column:1/-1;min-height:max(44px,9cqw);font-size:4.3cqw}
  .fever :is(#close-help,#practice-back,#setup-done){width:64%}
  .fever :is(.context,.place p,#next-round){font-size:3.05cqw}
  .fever .event{padding-bottom:2.4cqw}
@@ -400,16 +428,15 @@ body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidd
  .fever .course .tag{min-width:15.5cqw;font-size:3.34cqw}
  .fever .course:after{background-size:auto,auto,cover;background-image:linear-gradient(105deg,var(--stripe) 1.8%,transparent 1.9%),linear-gradient(90deg,#021638f7,#06173cca 61%,transparent),var(--art)}
  .fever #practice-tracks{padding:4cqw;gap:3cqw}
- #season-panel[data-view=quick] #practice-tracks{gap:1.7cqw;padding:2cqw 3cqw}
- [data-view=quick] #course-grid{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:1fr;gap:.83cqw}
- [data-view=quick] #course-grid .course{
+ #season-panel:is([data-view=quick],[data-view=tracks]) #practice-tracks{gap:1.7cqw;padding:2cqw 3cqw}
+ :is([data-view=quick],[data-view=tracks]) #course-grid{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:1fr;gap:.83cqw}
+ :is([data-view=quick],[data-view=tracks]) #course-grid .course{
    --tile:17cqw;grid-template-columns:13cqw minmax(0,1fr);gap:2.4cqw;
    min-height:max(44px,11.9cqw);padding:.22cqw 3cqw .22cqw 2.5cqw
  }
- [data-view=quick] #course-grid .course-outline{height:8.3cqw}
- [data-view=quick] #course-grid .course strong{font-size:4.35cqw}
- [data-view=quick] #course-grid .course small{font-size:3.1cqw}
- [data-view=quick] #course-grid #planned-courses .course::after{background-size:3.4cqw 100%,auto,auto}
+ :is([data-view=quick],[data-view=tracks]) #course-grid .course-outline{height:8.3cqw}
+ :is([data-view=quick],[data-view=tracks]) #course-grid .course strong{font-size:4.35cqw}
+ :is([data-view=quick],[data-view=tracks]) #course-grid .course small{font-size:3.1cqw}
  .fever [data-view=guide] .banner{display:block}
  .fever [data-view=guide] .ribbon{width:62cqw}
  .fever [data-view=guide] .event{margin-left:4cqw}
@@ -428,15 +455,26 @@ body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidd
  .fever .score-table,.fever .result-columns,.fever #race-results-panel,.fever .summary,.fever .race-data{min-height:auto;flex:auto}
  .fever .solo-results .stats span:first-child{font-size:3cqw}
  .fever .solo-results .stats span:last-child{font-size:4.55cqw}
- .fever #lap-results:has(>li:nth-child(2):last-child) li{min-height:13cqw;font-size:6.5cqw}
- .fever #lap-results:has(>li:nth-child(2):last-child) b{font-size:5cqw}
  .fever .result-row{min-height:max(24px,5cqw);font-size:4.1cqw}
  .fever .result-row span:last-child,.fever .column-titles{font-size:3.4cqw}
  .fever .pager{font-size:3.4cqw}
  .fever .pager button{min-width:15cqw}
  .fever .summary .place{min-height:23cqw;padding:2cqw}
  .fever .summary .flame{font-size:7.5cqw}
- .fever #lap-results li,.fever #lap-results li b{min-height:6cqw;font-size:4.25cqw}
+ .fever .scored-practice-results .summary .flame{font-size:12cqw}
+ .fever .scored-practice-results .place{gap:2cqw}
+ .fever #practice-score-result{padding-top:2cqw;gap:1.5cqw}
+ .fever #practice-score-result>div{gap:1cqw}
+ .fever #practice-score-result span{font-size:3.1cqw}
+ .fever #practice-score-result strong{font-size:5.3cqw}
+ .fever .scored-practice-results #lap-results-header{font-size:clamp(9px,2.7cqw,14px);gap:.4cqw}
+ .fever .scored-practice-results #lap-results li{font-size:clamp(11px,3.3cqw,17px);gap:.4cqw}
+ .fever #lap-results{grid-auto-rows:minmax(27px,auto);gap:.6cqw}
+ .fever #lap-results-header{min-height:25px;font-size:clamp(11px,3.15cqw,16px)}
+ .fever #lap-results li{font-size:clamp(13px,3.8cqw,20px)}
+ body[data-single] .fever #lap-results li,body[data-single] .fever #lap-results li b{min-height:6cqw;font-size:4.25cqw}
+ body[data-single] .fever #lap-results:has(>li:nth-child(2):last-child) li{min-height:13cqw;font-size:6.5cqw}
+ body[data-single] .fever #lap-results:has(>li:nth-child(2):last-child) b{font-size:5cqw}
  .fever .race-data,.fever .summary{gap:2cqw}
  .fever .race-data .pager{margin-top:1.3cqw}
  .fever .result-body footer{padding-block:1cqw}
@@ -466,19 +504,74 @@ body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidd
 }
 /* On shorter phones, let the pitch use both columns below the outline and name. */
 @media(max-width:720px) and (orientation:portrait) and (pointer:coarse) and (min-aspect-ratio:47/100){
- [data-view=quick] #course-grid{
+ :is([data-view=quick],[data-view=tracks]) #course-grid{
    grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:1cqw
  }
- [data-view=quick] #course-grid .course{
+ :is([data-view=quick],[data-view=tracks]) #course-grid .course{
    --tile:0cqw;grid-template-columns:8cqw minmax(0,1fr);grid-template-rows:7.3cqw auto;
    align-content:center;gap:.4cqw 1.2cqw;padding:.7cqw 2.7cqw .7cqw 2cqw;min-height:18.7cqw
  }
- [data-view=quick] #course-grid .course>span{display:contents}
- [data-view=quick] #course-grid .course-outline{height:6.3cqw}
- [data-view=quick] #course-grid .course strong{font-size:3.72cqw}
- [data-view=quick] #course-grid .course small{grid-column:1/-1;font-size:2.93cqw}
- [data-view=quick] #course-grid #planned-courses .course::after{background-size:2.25cqw 100%,auto,auto}
+ :is([data-view=quick],[data-view=tracks]) #course-grid .course>span{display:contents}
+ :is([data-view=quick],[data-view=tracks]) #course-grid .course-outline{height:6.3cqw}
+ :is([data-view=quick],[data-view=tracks]) #course-grid .course strong{font-size:3.72cqw}
+ :is([data-view=quick],[data-view=tracks]) #course-grid .course small{grid-column:1/-1;font-size:2.93cqw}
 }
+/* Score results retain room for the lap data and the new score summary at
+   narrow portrait widths, including Touch mode on a fine-pointer display. */
+@media(max-width:520px) and (orientation:portrait){
+ .fever .scored-practice-results .result-columns{display:flex;flex-direction:column;gap:2.4cqw}
+ .fever .scored-practice-results .result-body{min-height:0;gap:2.3cqw}
+ .fever .scored-practice-results .summary{gap:2cqw}
+ .fever .scored-practice-results .place{min-height:45cqw;padding:2.8cqw;gap:2cqw}
+ .fever .scored-practice-results .summary .flame{font-size:12cqw}
+ .fever .scored-practice-results .summary .place p{font-size:3.05cqw}
+ .fever .scored-practice-results .summary .place .tag{font-size:3.85cqw}
+ .fever .scored-practice-results .band{font-size:4.8cqw;padding:1cqw 4cqw}
+ .fever .scored-practice-results .finish-stats{min-height:13cqw;padding-block:1.2cqw}
+ .fever .scored-practice-results .finish-stats span:first-child{font-size:3cqw}
+ .fever .scored-practice-results .finish-stats .stat-row span:last-child{font-size:4.55cqw}
+ .fever .scored-practice-results #practice-score-result{padding-top:2cqw;gap:1.5cqw}
+ .fever .scored-practice-results #practice-score-result>div{gap:1cqw}
+ .fever .scored-practice-results #practice-score-result span{font-size:3.1cqw}
+ .fever .scored-practice-results #practice-score-result strong{font-size:5.3cqw}
+ .fever .scored-practice-results #lap-results{grid-auto-rows:minmax(25px,auto);gap:.6cqw}
+ .fever .scored-practice-results #lap-results-header{font-size:clamp(9px,2.7cqw,14px);min-height:23px;gap:.4cqw}
+ .fever .scored-practice-results #lap-results li{font-size:clamp(11px,3.3cqw,17px);gap:.4cqw}
+ .fever .scored-practice-results .result-body footer button{min-height:44px;font-size:3.7cqw}
+ .fever .scored-practice-results .result-body footer button span{gap:.2em}
+ .fever .scored-practice-results .result-body footer button.primary span:before,.fever .scored-practice-results .result-body footer button.primary span:after{display:none}
+}
+/* Mid-race tire choice over the field under yellow. */
+dialog#pit-call[open]{background:#01133738}
+#pit-call::backdrop{background:#020a2280;backdrop-filter:blur(2px)}
+#pit-call .menu{width:min(94%,143dvh,880px)}
+#pit-call .banner{display:flex;justify-content:space-between;align-items:center;padding:3.2cqw 5cqw;background:linear-gradient(110deg,#061332,#14366d 67%,#061b43)}
+#pit-call-title{
+  position:relative;isolation:isolate;display:flex;align-items:center;transform:rotate(-4deg);
+  font:400 8.4cqw/1 var(--wide);letter-spacing:-.05em;text-transform:uppercase
+}
+#pit-call-title svg{width:10.8cqw;margin-right:-.8cqw}
+#pit-call-title:before{
+  content:'';position:absolute;z-index:-2;inset:9% -12% -5% -2%;transform:skew(-20deg);
+  background:linear-gradient(#fb2923 0 9%,transparent 9% 13%,#ff8e03 13% 22%,transparent 22% 26%,var(--gold) 26% 35%,transparent 35% 82%,#fb321c 82% 89%,transparent 89% 93%,var(--gold) 93%);
+  clip-path:polygon(0 0,100% 17%,66% 45%,99% 91%,0 100%)
+}
+#pit-call-title span{background:linear-gradient(#fff 24%,#d9effe 48%,#77afff 52%,#fff 78%);background-clip:text;color:transparent}
+#pit-call-title:after{
+  position:absolute;content:attr(data-text);right:0;white-space:nowrap;z-index:-1;
+  -webkit-text-stroke:.82cqw #051538;text-shadow:0 .72cqw #fe3e17,0 1.08cqw #021029
+}
+#pit-call .pit-pace{display:grid;text-align:right;gap:.4cqw;font:400 max(16px,4.7cqw)/1 var(--strong)}
+#pit-call .tag{font-size:max(12px,2.7cqw)}
+#pit-call .controls{padding:3.6cqw 3.4cqw 4cqw;gap:3cqw;text-transform:uppercase}
+#pit-course{font:400 max(19px,4.5cqw)/1.05 var(--strong);color:var(--gold)}
+#pit-stats{display:grid;grid-template-columns:repeat(3,1fr);font-size:max(11px,2.2cqw);color:var(--ice)}
+#pit-stats>div+div{border-left:1px solid #688ec5}
+#pit-stats strong{display:block;margin-top:.3cqw;font:400 max(23px,5.3cqw)/1.03 var(--wide);color:white}
+#pit-call .actions{gap:2cqw}
+#pit-call .actions button{flex:1;flex-direction:column;gap:.65cqw;padding:1.9cqw 1cqw 2cqw;min-height:54px;font:400 max(18px,4cqw)/1.05 var(--strong)}
+#pit-call .actions small{color:#fff7c5;font:400 max(11px,2.2cqw)/1.16 var(--normal)}
+#pit-call button:focus{outline:3px solid #8af3ff;outline-offset:2px}
 @media(min-aspect-ratio:11/10) and (max-height:530px){
  .fever .menu{width:min(100%,159dvh)}
  .fever .controls{gap:1.4cqw;padding:1.6cqw 3.5cqw 2.2cqw}
@@ -509,4 +602,173 @@ body[data-single] .fever .solo-results .stats:has(.stat-row:last-child:not([hidd
  .fever #help,#race-settings .controls{min-height:46cqw}
  #race-settings.deferred .controls{padding-block:1.4cqw 1.9cqw;gap:1cqw;min-height:44cqw}
  .fever #pause-actions{min-height:25cqw}
+}
+/* Your Season: a single chronological overview of saved championship progress. */
+#season-panel[data-view=home]{
+  --season-width:min(calc(100dvw - 32px),max(80dvw,920px),calc(180dvh - 48px));
+  width:var(--season-width);min-height:min(80dvh,calc(var(--season-width) * .72));
+  display:flex;flex-direction:column
+}
+#season-panel[data-view=home]>.banner{
+  flex:none;display:flex;align-items:center;min-height:7.35cqw;height:7.35cqw;
+  background:linear-gradient(100deg,#061639,#102b58 62%,#071332)
+}
+#season-panel[data-view=home]>.banner .ribbon{width:34cqw;margin-left:2.1cqw}
+#season-panel[data-view=home]>.banner .event{
+  margin:0 0 0 .7cqw;padding:0 1.6cqw;border-left:1px solid #6c9ce855;
+  display:grid;gap:.32cqw;align-content:center
+}
+#season-panel[data-view=home]>.banner .event .flame{font:400 1.7cqw/1 var(--strong);color:white;background:none;filter:none}
+#season-panel[data-view=home]>.banner .context{font-size:1.1cqw;color:var(--ice);text-transform:none;text-shadow:none}
+#season-panel[data-view=home]>.banner .signature{width:11.8cqw;top:50%;transform:translateY(-50%);right:2.2cqw}
+#season-panel[data-view=home] #season-home{
+  --season-calendar-height:clamp(22.4cqw,33dvh,36cqw);
+  flex:1;min-height:0;padding:1cqw 2cqw .9cqw;gap:.75cqw
+}
+#your-season-overview{display:grid;grid-template-columns:25.3% 1fr 26.1%;gap:.75cqw;height:clamp(11.25cqw,13dvh,14cqw);flex:none}
+#season-home .season-card{min-width:0;position:relative;overflow:hidden;border:1px solid #8bb2f0;background:linear-gradient(120deg,#12356d,#071b43 70%);box-shadow:inset 0 0 0 3px #06183ba0;text-align:left}
+#season-home .band{
+  min-height:1.8cqw;display:flex;align-items:center;font:400 1.25cqw/1 var(--thin);
+  padding:.18cqw 1.72cqw;clip-path:polygon(.5cqw 0,100% 0,calc(100% - .5cqw) 100%,0 100%);
+  background:linear-gradient(101deg,transparent .5cqw,#ffdf14 .5cqw .96cqw,#f34523 .96cqw 1.42cqw,transparent 1.42cqw),linear-gradient(#265bb7,#0b337e)
+}
+#season-home .season-driver{background:radial-gradient(ellipse at 62% 94%,#315da8,#112f60 57%,#081c41)}
+.season-driver-title{position:relative;z-index:1;display:flex;align-items:center;gap:.73cqw;padding:.45cqw 1cqw 0}
+#your-season-driver-number{font:400 3.25cqw/.87 var(--wide);color:#ffe23f;-webkit-text-stroke:.75px #fff0ae;text-shadow:.1cqw .16cqw #66311a}
+#your-season-driver-name{font:400 1.8cqw/1 var(--strong);text-transform:uppercase}
+#your-season-driver-team{font:400 .99cqw/1.2 var(--normal);color:var(--ice);margin-top:.2cqw}
+#your-season-car{position:absolute;right:1%;bottom:-2cqw;width:94%;height:auto;transform:scaleY(-1);filter:drop-shadow(0 -5px 6px #030a20aa)}
+#your-season-driver-model{position:absolute;bottom:.72cqw;left:.9cqw;z-index:2;font:400 .84cqw/1 var(--thin);text-transform:uppercase;color:var(--ice);background:#061b43d9;padding:.25cqw .43cqw;border-left:3px solid var(--gold)}
+.season-primary-stats,.season-secondary-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;align-items:center;margin:0 .6cqw}
+.season-standings{display:flex;flex-direction:column}
+.season-standings>.band{flex:none}
+.season-primary-stats{flex:1.44 1 5.55cqw;border-bottom:1px solid #6794d888}
+.season-secondary-stats{flex:1 1 3.85cqw}
+.season-primary-stats>div+div,.season-secondary-stats>div+div{border-left:1px solid #80afe65c}
+.season-primary-stats span,.season-secondary-stats span{display:block;color:var(--ice);font:400 1.02cqw/1 var(--thin);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.28cqw}
+.season-primary-stats strong{font:400 3.05cqw/.86 var(--strong);letter-spacing:.015em}
+#your-season-position{color:var(--gold)}
+#your-season-position small{font:400 1.78cqw/1 var(--thin);color:#d2ebff}
+.season-secondary-stats span{font-size:.95cqw;margin-bottom:.2cqw}
+.season-secondary-stats strong{font:400 1.75cqw/.88 var(--strong);color:white}
+#season-home .season-next{background:linear-gradient(90deg,#061536ed,#061a42ae 44%,#06153639),var(--season-course,none) center 47%/cover}
+#season-home .season-next .band{background:linear-gradient(100deg,#ffd847,#fabb12);color:#14213b;border-color:#fff0b0;clip-path:none;font-size:1.63cqw;padding-left:1.05cqw}
+.season-next-body{position:relative;padding:.72cqw 1.08cqw}
+#your-season-next-title{max-width:100%;color:#fff4aa;font:400 2.03cqw/.96 var(--strong);text-transform:uppercase;filter:drop-shadow(1px 2px #04112b)}
+#your-season-next-laps{margin-top:.48cqw;font:400 1.18cqw/1 var(--thin);color:var(--ice);text-transform:uppercase}
+#your-season-next-status{display:inline-flex;align-items:center;gap:.5cqw;margin-top:.87cqw;padding:.34cqw .66cqw;background:#fbd72c;color:#102140;font:400 1.06cqw/1 var(--strong);text-transform:uppercase;clip-path:polygon(.4cqw 0,100% 0,calc(100% - .4cqw) 100%,0 100%)}
+#your-season-next-status:before{content:'▸'}
+.season-calendar-title{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.5cqw;height:2.1cqw}
+.season-calendar-title h2{font:400 1.95cqw/.94 var(--strong);text-transform:uppercase;text-shadow:2px 3px #04112b}
+.season-progress{display:flex;align-items:center;gap:.75cqw;color:var(--ice);font:400 1.04cqw/1 var(--thin);text-transform:uppercase;white-space:nowrap}
+.season-progress strong{color:#ffe345;font:400 1.5cqw/1 var(--strong)}
+#your-season-progress-bar{display:flex;gap:.18cqw;width:14.25cqw}
+#your-season-progress-bar i{height:.73cqw;flex:1;background:#506b98;border:1px solid #8cadd640;transform:skewX(-14deg)}
+#your-season-progress-bar .complete{background:linear-gradient(#fff2a1,#ffd323);border-color:#ffec92}
+#your-season-progress-bar .next-step{background:#418cee;border-color:#aae5ff}
+#your-season-calendar{display:grid;grid-template-columns:1fr 1fr .87fr;gap:.75cqw;flex:1 0 var(--season-calendar-height);min-height:var(--season-calendar-height)}
+.season-column{min-width:0;display:flex;flex-direction:column;text-align:left;background:#071c43c9;border:1px solid #7ba5e6;box-shadow:inset 0 0 0 2px #061a39}
+#season-home .season-column .band{flex:none;justify-content:space-between;padding-right:.7cqw}
+.season-column .band small{font:400 .93cqw/1 var(--normal);color:#d5eaff}
+.season-table-head,.season-round{display:grid;grid-template-columns:1.55cqw minmax(0,1fr) 2.25cqw 4.65cqw 2.08cqw;gap:.23cqw;align-items:center;padding:0 .5cqw}
+.season-table-head{height:1.35cqw;font:400 max(8px,.75cqw)/1 var(--thin);color:var(--ice);text-transform:uppercase;border-bottom:1px solid #527ab9;white-space:nowrap}
+.season-table-head span:nth-child(n+3){text-align:center}
+.season-rounds{flex:1;min-height:0;display:grid;grid-template-rows:repeat(8,minmax(0,1fr))}
+.season-round{min-height:0;border-bottom:1px solid #4568a346;background:linear-gradient(90deg,#14336c73,#102d5b33)}
+.season-round:nth-child(even){background:linear-gradient(90deg,#0c254f82,#0a204a69)}
+.season-round .number{font:400 1.38cqw/.95 var(--strong);color:#7fa5d9}
+.season-round .track{font:400 clamp(10.5px,1.15cqw,21px)/.94 var(--strong);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.season-round .laps{text-align:center;font:400 .93cqw/1 var(--thin);color:#a7c5f0}
+.season-round :is(.result,.points){text-align:center;font:400 .96cqw/1 var(--normal);color:#819bca;white-space:nowrap}
+.season-round.finished{background:linear-gradient(90deg,#113c6c,#0b264b);box-shadow:inset .22cqw 0 #6ce0b6}
+.season-round.finished .number{color:#91f0cb}
+.season-round.finished .result{color:#f1f8ff;font:400 1.12cqw/1 var(--strong)}
+.season-round.finished .points{color:#cae7ff;font:400 1.12cqw/1 var(--strong)}
+.season-round.winner :is(.number,.result,.points){color:#ffe341}
+.season-round.dnf .result{color:#ffac93}
+.season-round.current{background:linear-gradient(90deg,#c89d1b,#8b6219 33%,#20396a 68%);box-shadow:inset .22cqw 0 #fff39e;border-block:1px solid #ffdb64}
+.season-round.current :is(.number,.laps,.track){color:#fff}
+.season-round.current .result{font:400 .96cqw/1 var(--strong);color:#ffe65d}
+.season-playoffs .season-rounds{flex:none;height:calc(var(--season-calendar-height) * .342);grid-template-rows:repeat(4,minmax(0,1fr))}
+.season-finale{flex:none;border-block:1px solid #ffdc68;background:linear-gradient(95deg,#725018,#243254 70%);margin-top:.22cqw}
+.season-finale>strong{display:block;margin:.4cqw .5cqw .15cqw;color:#ffe67c;font:400 .94cqw/1 var(--thin);letter-spacing:.035em;text-transform:uppercase}
+.season-finale .season-round{height:max(1.85cqw,calc(var(--season-calendar-height) * .083));border-bottom:0}
+.season-finale .season-round:not(.finished):not(.current){background:none}
+.season-finale .season-round .track{color:#fff1b6}
+.season-highlights{flex:1;min-height:0;display:flex;flex-direction:column;padding:.4cqw .6cqw;gap:.28cqw;background:linear-gradient(180deg,#102950,#081d3f)}
+.season-highlights h3{font:400 1.29cqw/1 var(--thin);color:#c9e6ff;text-transform:uppercase}
+#your-season-highlight{font:400 .88cqw/1.04 var(--normal);color:#ffe66b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#your-season-trend{display:flex;align-items:end;gap:.36cqw;flex:1;min-height:1.9cqw;border-bottom:1px solid #83a9df73;padding:.06cqw 0 .12cqw;color:var(--ice);font:400 .84cqw/1 var(--normal)}
+#your-season-trend>div{display:flex;flex-direction:column;justify-content:end;align-items:center;flex:1;gap:.16cqw;height:100%}
+#your-season-trend b{display:block;width:74%;height:var(--height);min-height:3px;background:linear-gradient(#87e7fb,#2878c7);border:1px solid #86dcffd9;border-radius:2px 2px 0 0}
+#your-season-trend>div:last-child b{background:linear-gradient(#fff4a3,#e7a900);border-color:#ffe77f}
+#your-season-trend>div:last-child span{color:#ffe45f}
+#your-season-streak{color:#c5deff;font:400 .87cqw/1.1 var(--normal);white-space:nowrap}
+#season-home .season-actions{flex:none;width:90%;margin:0 auto;gap:1.1cqw}
+#season-home .season-actions button,#season-panel #season-home #season-continue{min-height:max(36px,3.7cqw);font-size:clamp(15px,1.9cqw,30px)}
+#season-home .season-actions #season-continue{flex-grow:1.3;font-family:var(--wide)}
+#season-home .secondary{flex:none;width:auto;justify-content:center;gap:1.1cqw}
+#season-home .secondary button{flex:0 1 auto;width:18cqw;min-height:max(28px,2.35cqw);font-size:clamp(11px,1.28cqw,20px)}
+#season-home .secondary:has(>button:not([hidden])){margin-top:-.26cqw}
+@media(min-width:641px){
+  #season-home .primary span:before,#season-home .primary span:after{display:block}
+}
+@media (max-width:640px){
+  #season-panel[data-view=home]{width:100%;min-height:0}
+  #season-panel[data-view=home]>.banner{height:15cqw;min-height:15cqw}
+  #season-panel[data-view=home]>.banner .ribbon{width:56cqw;margin-left:1.6cqw}
+  #season-panel[data-view=home]>.banner .event{padding:0 1.25cqw}
+  #season-panel[data-view=home]>.banner .event .flame{font-size:3cqw}
+  #season-panel[data-view=home]>.banner .context{font-size:1.85cqw}
+  #season-panel[data-view=home]>.banner .signature{width:16.2cqw}
+  #season-panel[data-view=home] #season-home{padding:2.3cqw 3cqw;gap:2.25cqw}
+  #your-season-overview{height:auto;grid-template-columns:1fr 1fr;gap:1.4cqw}
+  #season-home .season-card{height:clamp(108px,28cqw,166px)}
+  #season-home .band{min-height:clamp(18px,4.5cqw,25px);font-size:clamp(12px,3.4cqw,17px);padding:.3cqw 3.1cqw}
+  .season-driver-title{padding:1.3cqw 1.55cqw 0;gap:1.3cqw}
+  #your-season-driver-number{font-size:clamp(22px,6.4cqw,34px)}
+  #your-season-driver-name{font-size:clamp(14px,4.3cqw,23px)}
+  #your-season-driver-team{font-size:clamp(8px,1.92cqw,11px)}
+  #your-season-car{bottom:-4.7cqw}
+  #your-season-driver-model{font-size:1.9cqw;bottom:1.5cqw;left:1.3cqw}
+  .season-primary-stats{flex:1.44 1 13.3cqw}
+  .season-secondary-stats{flex:1 1 9.5cqw}
+  :is(.season-primary-stats,.season-secondary-stats) span{font-size:clamp(8px,2.05cqw,12px)}
+  .season-primary-stats strong{font-size:clamp(21px,5.8cqw,31px)}
+  #your-season-position small{font-size:clamp(11px,3.2cqw,17px)}
+  .season-secondary-stats strong{font-size:clamp(15px,4.25cqw,23px)}
+  #season-home .season-next{grid-column:1/-1;height:clamp(92px,24cqw,137px)}
+  #season-home .season-next .band{font-size:clamp(14px,3.8cqw,20px);padding-left:1.75cqw}
+  .season-next-body{padding:1.45cqw 2cqw}
+  #your-season-next-title{max-width:82%;font-size:clamp(19px,5.5cqw,29px)}
+  #your-season-next-laps{font-size:clamp(10px,2.5cqw,14px);margin-top:.6cqw}
+  #your-season-next-status{font-size:clamp(9px,2.4cqw,14px);margin-top:1.2cqw;padding:.6cqw 1.3cqw}
+  .season-calendar-title{height:auto;flex-wrap:wrap;gap:1cqw}
+  .season-calendar-title h2{font-size:clamp(16px,4.7cqw,24px)}
+  .season-progress{gap:1.3cqw;font-size:clamp(9px,2.2cqw,13px)}
+  .season-progress strong{font-size:clamp(12px,3.1cqw,17px)}
+  #your-season-progress-bar{width:27cqw;gap:.4cqw}
+  #your-season-progress-bar i{height:1.45cqw}
+  #your-season-calendar{height:auto;min-height:0;flex:none;display:flex;flex-direction:column;gap:1.7cqw}
+  .season-column .band small{font-size:clamp(9px,2.2cqw,13px)}
+  .season-table-head,.season-round{grid-template-columns:4.5cqw minmax(0,1fr) 8cqw 16cqw 7.8cqw;gap:.7cqw;padding:0 1.45cqw}
+  .season-table-head{height:clamp(14px,3.9cqw,20px);font-size:clamp(8px,2.04cqw,12px)}
+  .season-round{min-height:clamp(22px,5.7cqw,30px)}
+  .season-round .number{font-size:clamp(13px,3.75cqw,18px)}
+  .season-round .track{font-size:clamp(11px,3.13cqw,15px)}
+  .season-round .laps,.season-round :is(.result,.points),.season-round.current .result{font-size:clamp(10px,2.54cqw,14px)}
+  .season-round.finished :is(.result,.points){font-size:clamp(11px,3.1cqw,15px)}
+  .season-playoffs .season-rounds{height:auto}
+  .season-finale>strong{margin:1.05cqw 1.3cqw .5cqw;font-size:clamp(10px,2.6cqw,15px)}
+  .season-finale .season-round{height:clamp(22px,5.7cqw,30px)}
+  .season-highlights{min-height:clamp(95px,25cqw,132px);padding:1.4cqw 1.5cqw;gap:1cqw}
+  .season-highlights h3{font-size:clamp(14px,3.7cqw,20px)}
+  #your-season-highlight,#your-season-streak{font-size:clamp(10px,2.6cqw,14px)}
+  #your-season-trend{gap:1.1cqw;font-size:clamp(9px,2.4cqw,13px);min-height:10cqw;padding:.3cqw}
+  #your-season-trend>div{gap:.4cqw;height:11cqw}
+  #season-home .season-actions{order:-1;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:2.1cqw}
+  #season-home .season-actions button,#season-panel #season-home #season-continue{min-height:clamp(44px,9cqw,52px);font-size:clamp(16px,4.5cqw,21px)}
+  #season-home #season-continue{grid-column:1/-1}
+  #season-home .secondary{width:100%;gap:1.8cqw}
+  #season-home .secondary button{width:44%;min-height:clamp(42px,7.5cqw,48px);font-size:clamp(13px,3.4cqw,17px)}
 }

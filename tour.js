@@ -1,3 +1,9 @@
+import {stampedeOakModels as orchardOaks} from './stampede-landscape-art.js';
+import {proof as orchardTent} from './crown/booth.js';
+import {pavilion as farmMarket,farmSilo} from './crown/golden-market.js';
+import {createHelpers as farmTools} from './crown/golden-helper.mjs';
+import {skyArt,finishRoad,neonRoad} from './tour-finish.js';
+import {mirror} from './bayou-mirror.js';
 import {buildBlackwaterGator} from './blackwater-gator.js';
 import {buildBlackwaterWetland} from './blackwater-wetland.js';
 import {buildBlackwaterWaterfront} from './blackwater-waterfront.js';
@@ -27,11 +33,11 @@ import {coat,coastalDetail,meadowMaterial,coastX,meadowWeight,macroWeight,chapar
 const PI=Math.PI,TAU=2*PI,clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>clamp(x)**2*(3-2*clamp(x));
 export const tour={
-  golden:{name:'Golden State Raceway',miles:1.65,laps:5,short:'GOLDEN STATE',fog:0xa1d8ef,sun:0xffedc7,
+  golden:{name:'Golden State Raceway',miles:1.65,laps:5,short:'GOLDEN STATE',fog:0x85c6f4,sun:0xfff3d8,
     points:[[294,0],[289,-175],[355,-350],[173,-468],[2,-340],[-145,-460],[-340,-336],[-348,-93],[-195,84],[-350,287],[-268,455],[-35,505],[185,417],[294,255],[299,128]]},
-  silver:{name:'Silver State Speedway',miles:1.10,laps:8,short:'SILVER STATE',fog:0x443561,sun:0xffbdd2,
+  silver:{name:'Silver State Speedway',miles:1.10,laps:8,short:'SILVER STATE',fog:0x532a72,sun:0xffb5dc,
     points:[[174,0],[174,-180],[60,-328],[-162,-332],[-242,-107],[-190,94],[-83,295],[139,283],[174,144]]},
-  black:{name:'Blackwater Superspeedway',miles:2.10,laps:4,short:'BLACKWATER',fog:0xf2cc9e,sun:0xffdcaf,
+  black:{name:'Blackwater Superspeedway',miles:2.10,laps:4,short:'BLACKWATER',fog:0xf3837a,sun:0xffb579,
     points:[[397,0],[351,-217],[297,-492],[98,-663],[-207,-655],[-332,-477],[-332,-228],[-332,0],[-332,228],[-332,477],[-207,655],[98,663],[297,492],[351,217]]}
 };
 export function circuit(T,prototype,id){
@@ -162,13 +168,24 @@ export function buildTour(T,prototype,id,player){
   // The horizon follows the camera in XZ. Everything below it has real parallax.
   const sky=canvas(4096,1024,(g,w,h)=>{
     const colors=ca?['#0c4cb1','#2785d6','#75cdfa','#d6edf0']:nv?
-      ['#100e33','#422070','#b84f91','#ff9859']:['#345775','#637f98','#f2b285','#ffebae'];
+      ['#100e33','#422070','#b84f91','#ff9859']:['#442f61','#753d71','#ee7660','#ffcb78'];
     const ramp=g.createLinearGradient(0,0,0,h);
     [0,.57,.78,.91].forEach((y,i)=>ramp.addColorStop(y,colors[i]));
     g.fillStyle=ramp;g.fillRect(0,0,w,h);
     // Golden's final panorama is an original shaded marine atmosphere. Do
     // not draw the old oval banks even while the artwork is loading.
     if(bay)paintBlackwaterClouds(g,w,h);else if(!ca)art.clouds(g,w,h);
+    if(nv){
+     let seed=319;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+     for(let i=0;i<158;i++){
+      let X=rand()*w,Y=580+rand()*247,R=12+rand()*37;
+      for(let j=0;j<19;j++){
+       const x=X+(rand()-.5)*R*7,y=Y+(rand()-.5)*23;
+       g.save();g.translate(x,y);g.scale(2.7,.43);let b=g.createRadialGradient(0,0,0,0,0,R);
+       b.addColorStop(0,j<12?'#27104268':'#ff896849');b.addColorStop(1,'#ba4d7a00');g.fillStyle=b;g.fillRect(-R,-R,2*R,2*R);g.restore()
+      }
+     }
+    }
     const x=nv?3130:ca?2610:2890,y=nv?827:ca?700:846;
     const glow=g.createRadialGradient(x,y,0,x,y,300);
     glow.addColorStop(0,'#fffde4');glow.addColorStop(nv?.18:.1,'#fff6b4');glow.addColorStop(nv?.19:.11,'#ffbb6788');glow.addColorStop(1,'#ffb75700');
@@ -183,6 +200,7 @@ export function buildTour(T,prototype,id,player){
   const dome=mesh(new Sphere(1470,64,32,0,TAU,0,PI*.55),new Basic({map:sky,side:T.back,fog:false,depthWrite:false}));
   // Draw the coastal sky first so the dome cannot clip the ocean into an arc.
   dome.renderOrder=ca?-1:5;
+  // The Pacific skyline must stay open. Use the original marine atmosphere.
   t.updateScenery=()=>dome.position.copy(player?.worldPos||t.samples[0].pos);
   t.updateScenery();
   function floor(y,color,water=false){
@@ -194,14 +212,19 @@ export function buildTour(T,prototype,id,player){
     const ground=floor(bay?10.6:4,0xffffff,bay);
     if(bay){
       ground.material.dispose();ground.material=blackwaterWater(T,canvas);
+      mirror(T,ground,t.group);dome.renderOrder=-1;
       const follow=t.updateScenery;
       t.updateScenery=dt=>{follow(dt);ground.material.userData.advanceWetland(dt);};
-    }else ground.material.map=makeSilverGround(T,canvas);
+     }else{
+ ground.material.map=makeSilverGround(T,canvas);
+ // Use the locally shaded desert sky.
+ dome.material.color.setHex(0xffe7fa);
+ }
   }
   const asphalt=art.pavement();
   const rail=art.barrier();
-  const pavement=new Lit({map:asphalt}),repeats=Math.round(length/31);
-  t.motionSurface(pavement,length/repeats);
+  const pavement=typeof Image==="undefined"?new Lit({map:asphalt}):nv?neonRoad(T,t):bay?finishRoad(T,t,4.15,'1.,.49,.19'):ca?finishRoad(T,t,1.67,'1.,.87,.68'):new Lit({map:asphalt}),repeats=Math.round(length/31);
+  if(typeof Image==="undefined"||(!bay&&!nv&&!ca))t.motionSurface(pavement,length/repeats);
   ribbon(r=>[at(r,-t.wallOffset),at(r,t.wallOffset)],pavement,repeats);
   const turf=ca?meadow(T,canvas):null;
   const coastalGrass=ca?coat(turf.clone(),'dry-grass.png'):null;
@@ -303,7 +326,8 @@ export function buildTour(T,prototype,id,player){
         +hill(x,z,930,-105,230,420,66)+hill(x,z,-130,710,420,270,60);
       const folds=5*Math.sin(x*.027+z*.013)+4.6*Math.sin(z*.031-x*.018)
         +2.4*Math.cos(x*.065-z*.043)+1.1*Math.sin(x*.14+z*.088);
-      const natural=shoreRise*(10+68*inland+7*Math.sin(x*.011)*inland+broad+folds)-2.2;
+      const inlandRidge=ease((z-580)/310)*((.75+.093*Math.cos(x*.022)+.057*Math.sin(x*.084+z*.037)))*118+ease((x-485)/300)*ease((z+170)/430)*(89+12*Math.sin(z*.018)+6*Math.cos(z*.073+x*.027)+8*Math.cos(x*.134-z*.072));
+      const natural=shoreRise*(10+68*inland+7*Math.sin(x*.011)*inland+broad+folds+inlandRidge)-2.2;
       // The eastern Golden Coast promontory reads as a specific sea-facing
       // landform, not a rolling inland mound behind a trapped water inset.
       const proof=bell(x-428,205)*bell(z+406,164),
@@ -393,7 +417,7 @@ export function buildTour(T,prototype,id,player){
     coat(sea,'ocean-fallback.webp');sea.wrapS=sea.wrapT=T.repeat;
     const water=new Plane(7200,5700,112,90);water.rotateX(-PI/2);
     const waterPos=water.attributes.position,waterUV=water.attributes.uv,waterColors=[];
-    const shallow=new Color(0x65b2ac),wet=new Color(0x8ab9b0),middle=new Color(0x2b9db8),deep=new Color(0x245d91),horizon=new Color(0xa1d8ef),silver=new Color(0xd2e9f0);
+    const shallow=new Color(0x65b2ac),wet=new Color(0x8ab9b0),middle=new Color(0x2b9db8),deep=new Color(0x245d91),horizon=new Color(0x478ebc),silver=new Color(0xd2e9f0);
     for(let i=0;i<waterPos.count;i++){
       const x=waterPos.getX(i),z=waterPos.getZ(i)-2200,d=coastX(x)-z;
       const c=shallow.clone().lerp(middle,ease((d-8)/72)).lerp(deep,ease((d-110)/315));
@@ -407,7 +431,7 @@ export function buildTour(T,prototype,id,player){
       waterPos.setXYZ(i,x,.04,z);waterUV.setXY(i,x/60,z/53);waterColors.push(c.r,c.g,c.b);
     }
     water.setAttribute('color',new Attribute(waterColors,3));water.computeVertexNormals();
-    const ocean=oceanMaterial(T,sea);
+    const ocean=oceanMaterial(T,sea);ocean.fog=false;
     mesh(water,ocean).name='Pacific Ocean';
 
     // Partial lace crests curl around the irregular coves and run in several
@@ -510,6 +534,138 @@ export function buildTour(T,prototype,id,player){
       return wineryFootprint(p,r)||vineyardCommercialFootprintReserve(t,roadside,p.x,p.z,r)||villageFootprint(p,r)||reserved(id,q.r.s,q.side,length);
     }});
     finishVillage({T,t,roadside,nearest,artGround,vec,mesh,canvas,scenery,botanicalMap:coastalBotanical});
+    {
+      function installFarm(g){
+        g.updateMatrixWorld(true);g.traverse(m=>{
+          if(m.isMesh){const copy=new Mesh(m.geometry,m.material);copy.applyMatrix4(m.matrixWorld);copy.name="Farm shop "+m.name;copy.castShadow=m.castShadow;copy.receiveShadow=m.receiveShadow;t.group.add(copy)}
+        })
+      }
+      const h=farmTools(T),bazaar=[0,1,2,3].map(i=>farmMarket(h,i));
+      for(const [s,side,d,v,sz,lift] of [[612,1,35,0,1.22,0],[1662,1,48,2,2.02,6],[1703,1,54,3,1.67,4],[2159,1,45,1,1.4,1],[2218,1,58,2,1.52,1],[81,-1,46,0,1.38,1]]){
+        const p=roadside(s,side*(t.wallOffset+d)),q=t.sampleAt(s-70),obj=bazaar[v].clone();
+        const y=Math.max(artGround(p.x,p.z),t.sampleAt(s).pos.y)+lift;
+        obj.position.set(p.x,y,p.z);obj.rotation.y=Math.atan2(q.pos.x-p.x,q.pos.z-p.z);obj.scale.setScalar(sz);installFarm(obj);
+        block(vec(p.x,y-4,p.z),18*sz,8,12*sz,0xa5764e,obj.rotation.y)
+      }
+      for(const [station,side] of [[42,-1],[61,-1],[632,1],[647,1],[1744,1],[2206,1],[2228,1]]){
+        const p=roadside(station,side*(t.wallOffset+26)),q=t.sampleAt(station-38).pos;
+        const hut=orchardTent(T,station%4);hut.scale.setScalar(1.65);
+        const y=artGround(p.x,p.z)+.5;
+        hut.position.set(p.x,y,p.z);hut.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);installFarm(hut);
+        block(vec(p.x,y-1.54,p.z),14,3,14,0xaf8769,hut.rotation.y)
+      }
+      for(const [first,end,side] of [[6,136,-1],[528,656,1],[1046,1168,-1],[1063,1146,1],[1582,1732,1],[1576,1675,-1],[2113,2205,-1]]){
+       let prev;
+       for(let st=first;st<end;st+=4.3){
+         const p=roadside(st,side*(t.wallOffset+4.8));p.y=artGround(p.x,p.z)+.82;
+         block(p,.24,2.37,.24,0x97623a);
+         if(prev)for(const dy of [-.1,.82]){
+            beam(vec(p.x,p.y+dy,p.z),vec(prev.x,prev.y+dy,prev.z),.128,0xe7bc76)
+         }
+         prev=p
+       }
+      }
+      for(const {kind,list} of batches.values())if(kind.startsWith('oak')){
+        for(let i=list.length-1;i>=0;i--){
+          const a=list[i][0].elements, q=nearest(a[12],a[14]);
+          if((q.r.s>=538&&q.r.s<593&&q.side<0||q.r.s>541&&q.r.s<641&&q.side>0||q.r.s>2126&&q.r.s<2180&&q.side>0||q.r.s>1104&&q.r.s<1188&&q.side>0)&&q.d<57)list.splice(i,1)
+        }
+      }
+      for(const [s,d,H] of [[1683,49,30],[1690,56,33]]){
+        const p=roadside(s,t.wallOffset+d),set=h.group();
+        set.position.set(p.x,Math.max(artGround(p.x,p.z)-.7,t.sampleAt(s).pos.y-1),p.z);
+        farmSilo(h,set,{stone:h.mat(0x825b48,'stone'),roof:h.mat(0xc3cec7,'metal'),darkMetal:h.mat(0x354150,'metal')},H,4.1);
+        installFarm(set)
+      }
+      const randomLeaf=(()=>{let i=812;return ()=>((i=Math.imul(i,1664525)+1013904223>>>0)/4294967296)})();
+      for(let i=0;i<2700;i++){
+        const x=randomLeaf()*1760-740,z=randomLeaf()*1310-342;
+        if(z<638&&(x<548||z<0))continue;
+        const p=vec(x,surfaceHeight(x,z)-1.3,z),k=.45+randomLeaf()*.67;
+        shape('oakWoodHero'+i%3,p,k,k,k,0x806242,i);shape('oakLeafHero'+i%3,p,k,k,k,0xb7c079,i)
+      }
+      const live=[];
+      if(typeof Image!=='undefined'){
+        const stock=orchardOaks(T,h);
+        for(const [station,side,i] of [[25,-1,0],[2648,1,1],[43,1,2],[550,-1,0],[1118,1,1],[520,-1,2],[1088,-1,0],[1589,-1,2],[2127,1,0],[2120,1,1],[2187,-1,2]]){
+          const q=roadside(station,side*(t.wallOffset+23)),a=stock[i];q.y=artGround(q.x,q.z)-.5;
+          for(const [geo,mat] of [[a.wood,a.woodMat],[a.leaf,a.leafMat]]){
+             const tree=mesh(geo,mat);tree.position.copy(q);tree.scale.setScalar(1.53);tree.rotation.y=station;tree.name='Orchard evergreen oak';tree.castShadow=true
+          }
+          live.push(q)
+        }
+      }
+      for(const [start,end,side] of [[2,85,-1],[37,74,1],[537,632,-1],[1057,1160,-1],[1069,1123,1],[1597,1710,1],[2126,2190,-1],[2180,2240,1]]){
+          for(let s=start;s<end;s+=.48){
+             const w=1+randomLeaf()*2,d=7.8+randomLeaf()*6;
+             const p=roadside(s,side*(t.wallOffset+d));p.y=artGround(p.x,p.z);
+             if(s%11<3){
+               shape('coastRock',p,w*1.21,w*.86,w,0xd3b79c,s);
+             }else{
+               t.vineyardEdgePlantCount++;shape('goldenVineEdgePlant'+(Math.floor(s)%6),p,2*w,w*1.18,w,[0xe2adff,0xffda98,0xa495ff][Math.floor(s/8)%3],s)
+             }
+          }
+      }
+      const shadeMap=canvas(4096,4096,(c,w,H)=>{
+        c.fillStyle='white';c.fillRect(0,0,w,H);c.setTransform(3.6,0,0,3.6,2048,2048);
+        for(const [s,side] of [[2639,1],[2651,1],[31,1],[34,1],[76,1],[117,1],[124,-1],[503,-1],[508,1],[659,-1],[1073,1],[1099,1],[1147,-1],[1628,-1],[1662,-1],[1710,-1],[2087,1],[2215,-1],[2272,1]]){
+          const pt=roadside(s,side*(t.wallOffset+34)),k=1.33+.14*Math.sin(s),i=s%3;
+          pt.y=artGround(pt.x,pt.z)-.48;
+          shape('oakWoodHero'+i,pt,k,k,k,0xf3e9d9,s);shape('oakLeafHero'+i,pt,k,k,k,0xe5f8b8,s)
+        }
+        for(const p of live){
+          c.fillStyle='#121733d3';
+          for(let j=0;j<354;j++){
+           const a=randomLeaf()*6.28,r=Math.sqrt(randomLeaf())*15;
+           c.beginPath();c.ellipse(p.x-21+r*Math.cos(a),p.z-29+r*Math.sin(a),.26+randomLeaf()*.97,.25+randomLeaf()*.73,.71,0,6.284);c.fill()
+          }
+        }
+        for(const {kind,list} of batches.values())if(kind.startsWith('oakWood')){
+          for(const [m] of list){
+            const x=m.elements[12],z=m.elements[14],k=m.elements[5],dx=-28*k,dz=-30*k;
+            if(nearest(x,z).d>58)continue;
+            c.strokeStyle='#161738ca';c.lineWidth=.63;c.beginPath();c.moveTo(x,z);c.lineTo(x+dx,z+dz);c.stroke();
+            for(let a=0;a<8;a++){
+              const u=.51+a*.05;
+              c.lineWidth=.48;c.beginPath();c.moveTo(x+dx*u,z+dz*u);
+              c.lineTo(x+dx*(u+.22)+Math.sin(a*2.4)*11,z+dz*(u+.22)+Math.cos(a*2.4)*12);c.stroke()
+            }
+            c.fillStyle='#0b13268c';for(let j=0;j<290;j++){
+              const a=randomLeaf()*6.28,r=Math.sqrt(randomLeaf())*k*11;
+              c.beginPath();c.ellipse(x+dx+r*Math.cos(a),z+dz+r*Math.sin(a),.28+randomLeaf()*1.23,.21+randomLeaf()*.81,.55,0,6.284);c.fill()
+            }
+          }
+        }
+      });shadeMap.flipY=false;
+      const before=pavement.onBeforeCompile;
+      pavement.onBeforeCompile=function(s,r){
+        before.call(this,s,r);s.uniforms.vineShade={value:shadeMap};
+        s.fragmentShader='uniform sampler2D vineShade;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+         vec3 wp=cameraPosition-vViewPosition*mat3(viewMatrix);
+         float light=texture2D(vineShade,.5+wp.xz*(3.6/4096.)).r;
+         float sheen=texture2D(stampedeAggregate,vMapUv*vec2(1.07,8.9)).r;light=clamp(light+(sheen-.5)*1.84*(1.-smoothstep(.48,.95,light)),0.,1.);outgoingLight=(outgoingLight*1.46+vec3(.39,.32,.21)*fRoad*noiseRoad)*mix(vec3(.21,.27,.41),vec3(1.13),light);
+         outgoingLight*=clamp(.98+.83*(sheen-.49),.53,1.61);
+         outgoingLight+=vec3(.063,.05,.032)*smoothstep(.64,.78,sheen)*light;
+         #include <opaque_fragment>`);
+      };
+      dome.material.onBeforeCompile=s=>{s.fragmentShader=`
+        float mound(vec2 i){return fract(sin(dot(i,vec2(73.6,112.3)))*1321.);}
+        float plume(vec2 p,float period){
+         vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+         i.x=mod(i.x,period);vec2 b=vec2(mod(i.x+1.,period),i.y);
+         vec4 a=vec4(mound(i),mound(b),mound(i+vec2(0.,1.)),mound(b+vec2(0.,1.)));
+         return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
+        }
+      `+s.fragmentShader.replace('#include <opaque_fragment>',`
+        outgoingLight=pow(outgoingLight,vec3(1.79,1.44,.97))*vec3(.89,1.04,1.16);
+        float rim=smoothstep(.0,.082,min(vMapUv.x,1.-vMapUv.x));
+        outgoingLight=mix(vec3(.044,.35,.79)+vec3(.23,.19,.11)*(1.-smoothstep(.11,.29,vMapUv.y)),outgoingLight,rim);
+        vec2 aUv=vMapUv*vec2(48.,41.);
+        float billow=plume(aUv,48.)*.51+plume(aUv*2.5,120.)*.28+plume(aUv*6.,288.)*.133+plume(aUv*14.,672.)*.077;
+        float cloud=smoothstep(.52,.73,billow)*1.*smoothstep(.082,.137,vMapUv.y);
+        outgoingLight=mix(outgoingLight,vec3(1.,.98,.91),cloud*.61);
+        #include <opaque_fragment>`)};
+    }
     const coastRock=new Sphere(1,14,9),v=coastRock.attributes.position;
     for(let i=0;i<v.count;i++){
       const x=v.getX(i),y=v.getY(i),z=v.getZ(i),q=1+.15*Math.sin(x*11+z*8+y*16)+.1*Math.cos(z*17-x*8);
@@ -528,6 +684,29 @@ export function buildTour(T,prototype,id,player){
     buildBlackwaterGator(api);
     buildBlackwaterCommercial(api);
     blackwaterGlow(api);
+    const stems=[],lenses=[],caps=[],node=new Node();
+    function item(store,x,y,z,a,b){node.position.set(x,y,z);node.scale.set(a,b,a);node.updateMatrix();store.push(node.matrix.clone())}
+    for(let s=8;s<length;s+=14){
+     if(s>1235&&s<1570)continue;
+     for(let side of [-1,1]){
+      if(side===1&&s<255)continue;
+      let r=t.sampleAt(s),y=at(r,side*t.wallOffset).y+3.23;
+      const inset=side*r.right.y>0?Math.max(0,y-10)*Math.abs(r.right.y)/Math.max(.4,Math.hypot(r.right.x,r.right.z)):0;
+      const pos=roadside(s,side*(t.wallOffset+4.8+inset));
+      if(y<11.9)continue;
+      item(stems,pos.x,(y+10)/2,pos.z,.16,y-10);
+      item(lenses,pos.x,y+.49,pos.z,.33,.98);
+      item(caps,pos.x,y+1.11,pos.z,.48,.32)
+     }
+    }
+    for(let j=0;j<9;j++)for(let d of [-1,1]){
+      let pos=at(t.sampleAt(1379+j*16),d*20.28,12.8);
+      item(lenses,pos.x,pos.y,pos.z,.53,.91)
+    }
+    for(const list of [stems,lenses,caps]){
+      const obj=new Instances(new Cylinder(list===caps?.17:1,1,1,8),list===lenses?new Basic({color:0xffdc76}):new Lit({color:0x633927}),list.length);
+      list.forEach((m,i)=>obj.setMatrixAt(i,m));t.group.add(obj)
+    }
     blackwaterBridgeDetail(api);
   }
 
@@ -644,6 +823,7 @@ export function buildTour(T,prototype,id,player){
     const batch=new Instances(geo,glow?new Basic({map}):new Lit({flatShading:rugged,map,alphaTest:scenery[kind]?.alphaTest??0,...(ca&&(kind.startsWith('goldenBotanical')||kind.startsWith('goldenFinishBotanical')||kind.startsWith('goldenFoothillPlant'))?{side:T.double}:{})}),list.length);
     list.forEach(([mat,c],i)=>{batch.setMatrixAt(i,mat);batch.setColorAt(i,c)});
     batch.name=kind;
+    if(ca&&kind.startsWith('oakLeaf')){batch.material.emissive.setHex(0x485312);batch.material.emissiveIntensity=.52}
     batch.castShadow=['oak','trunk','vine','box','mission','tank','canopy','stone','leaf','goldenRock','coastRock'].includes(kind)||kind.startsWith('oakWood')||kind.startsWith('oakLeaf')||(ca&&(kind==='goldenRockCoastal'||kind==='goldenFoothillRock'||kind==='goldenFinishRock'||kind.startsWith('goldenVineHillOak')||kind.startsWith('goldenFinishOak')));
     batch.receiveShadow=!glow;t.group.add(batch);
   }

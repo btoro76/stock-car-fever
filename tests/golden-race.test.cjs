@@ -16,7 +16,7 @@ for(const level of [0,.65,1]){
   if(level===.65){
     assert(rank>1&&rank<=10);
     let season=newSeason(level,'AT');
-    for(const time of [17,13]){
+    for(const time of [38,20,23]){
       const prior=qualify(season,[time,time+.1],Array(39).fill(time));
       season=recordRace(prior,prior.grid,false);
     }
@@ -34,7 +34,7 @@ assert.equal(cars.filter(c=>c.totalDistance>player.totalDistance).length+1,start
 for(let i=0;i<192;i++){pack.update(dt,track,player,false);player.update(dt,{},track,true,0)}
 for(const c of [...cars,player]){
   const id=c===player?39:c.id;
-  c.draftRun=draft.create(level,id);c.raceWear=api.raceWearProfile(123456,id,level,track.totalLength,laps,id===39);
+  c.draftRun=draft.create(level,id,{},track);c.raceWear=api.raceWearProfile(123456,id,level,track.totalLength,laps,id===39);
 }
 results.start();let shots=0,splits=0,hits=0;
 while(player.lap<=laps&&game.totalRaceTime<245){
@@ -55,6 +55,6 @@ assert.equal(player.lap,6);assert.equal(splits,5);assert(shots>0);
 assert.equal(finish.length,40);assert(finish.every(r=>Number.isFinite(r.time)));
 assert.equal(new Set(finish.map(r=>r.id)).size,40);
 const saved=recordRace(start,finish.map(r=>r.id),false,finish);
-assert.equal(saved.results[2].track,'golden');assert.equal(saved.results[2].grid,start.qualifying.position);
-assert.equal(Object.keys(saved.results[2].times).length,40);
-assert.equal(qualify(saved,[20,21],Array(39).fill(21)).qualifying.track,'silver');
+assert.equal(saved.results[3].track,'golden');assert.equal(saved.results[3].grid,start.qualifying.position);
+assert.equal(Object.keys(saved.results[3].times).length,40);
+assert.equal(qualify(saved,[20,21],Array(39).fill(21)).qualifying.track,'hot-stampede');

@@ -27,12 +27,44 @@
 #drive-pad [data-drive=up] {right:var(--side)}
 #drive-pad:not(.manual) :is([data-drive=up],[data-drive=down]) {display:none}
 .touch-drive .hud-bottom {justify-content:center}
-.touch-drive .hud-tach-panel {width:min(18vw,17vh)}
-.touch-drive .race-instruments {bottom:0;right:110%;width:max(100%,112px)}
-.touch-drive #lap-board {max-height:40%;overflow:hidden}
+.touch-drive .hud-instruments {width:max(min(18vw,17vh),124px);justify-items:center}
+.touch-drive .hud-instruments .hud-tach-panel {width:min(18vw,17vh)}
+.touch-drive.race-hud-active {--touch-hot-lap-bottom:calc(max(35px,6vh) + min(2.5vmin,30px) + min(18vw,17vh) + clamp(40px,9vmin,55px))}
+.touch-drive.race-hud-active .hud-bottom {padding-bottom:max(35px,6vh)}
+.touch-drive #draft-meter {bottom:max(4px,env(safe-area-inset-bottom));width:min(32vw,260px)}
+.touch-drive .race-condition>div {padding:.3em .25em;gap:.2em}
+@media(max-height:600px) and (orientation:landscape),(max-width:520px) and (orientation:portrait){
+  #lap-board li {display:none}
+  #lap-board li.current,#lap-board li.current+li,
+  #lap-board li:has(+li.current),#lap-board li:has(+li+li.current){display:grid}
+  #lap-hud-panel .lap-grid-header {font-size:.85em}
+}
+@media(max-height:600px) and (orientation:landscape){
+  #lap-hud-panel {top:14vmin;width:clamp(210px,29vw,285px);font-size:clamp(11px,3.05vh,15px)}
+  .track-practice-hud #lap-hud-panel {width:clamp(255px,40vw,360px)}
+  #advanced-practice-hud {top:17.5vmin;width:clamp(144px,22vw,195px);font-size:clamp(10px,2.75vh,13px)}
+}
+@media(max-width:520px) and (orientation:portrait){
+  #lap-hud-panel {top:29vw;width:min(78vw,310px);font-size:clamp(11px,3.3vw,14px)}
+  .advanced-practice #lap-hud-panel {width:58vw;font-size:clamp(10px,3.05vw,13px)}
+  .track-practice-hud #lap-hud-panel {width:58vw;font-size:clamp(9px,2.85vw,13px)}
+  .track-practice-hud #lap-hud-panel .lap-grid-header,.track-practice-hud #lap-board li {gap:.15em;padding-inline:.1em}
+  #advanced-practice-hud {top:29vw;width:35vw;min-width:0;font-size:clamp(9px,2.6vw,12px)}
+}
 @media(max-aspect-ratio:1/1){
-  .touch-drive .race-instruments {bottom:118%;right:50%;transform:translateX(50%)}
-  .touch-drive .hud-tach-panel {width:24vw}
-  .touch-drive .hud-bottom {padding-bottom:3.5vh}
+  .touch-drive.race-hud-active {--touch-hot-lap-bottom:calc(max(5vh,env(safe-area-inset-bottom)) + 1.95 * min(16vw,16vh,104px) + min(2.5vmin,30px) + 22vw + clamp(40px,9vmin,55px))}
+  .touch-drive .hud-instruments .hud-tach-panel {width:22vw}
+  .touch-drive .hud-bottom,.touch-drive.race-hud-active .hud-bottom {padding-bottom:calc(max(5vh,env(safe-area-inset-bottom)) + 1.95 * min(16vw,16vh,104px))}
   .touch-drive #line-cue {top:23%!important}
+}
+
+@media(max-width:375px) and (orientation:portrait){
+  .track-practice-hud #lap-hud-panel {width:94vw}
+  .track-practice-hud #advanced-practice-hud {top:calc(29vw + 104px)}
+}
+
+/* Fit all six Racing settings and Done on a landscape screen. */
+@media(orientation:landscape){
+  #race-settings:has([data-option=shortRace]) .controls {min-height:0;gap:1.55cqw;padding-block:1.8cqw 2cqw}
+  #race-settings:has([data-option=shortRace]) .tune-row {min-height:5.2cqw;padding-block:.34cqw .45cqw}
 }

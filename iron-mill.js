@@ -322,7 +322,7 @@ export function buildIronMill(T,t,api){
   record.elevatedThermalInspection=elevated;
   // Old striped smokestacks get actual weathered red-brick surface skins;
   // cream stripe rings and cap/flanges retain their silhouettes and identity.
-  for(const [x,z,H] of [[mill-18,-118,90],[mill-22,-97,79],[mill-55,60,108],[mill-49,94,92],[mill-39,127,82],[mill,-8,73]]){
+  for(const [x,z,H] of [[mill-18,-118,90],[mill-22,-97,79],[mill-55,60,108],[mill-49,94,92],[mill-39,127,82],[mill,-8,73],[-178,-270,119],[-160,-283,111],[-143,-292,126],[-202,-245,98],[204,165,90],[228,130,112],[240,88,119],[225,75,109]]){
     skins.tube(x,z,.05,H-.85,4.635,4.635,M.brick,.93,40,10,8);
     for(let y=H-35;y<H-2;y+=12)skins.tube(x,z,y-2.48,Math.min(y+2.48,H-.85),4.715,4.715,M.firebrick,.96,40,10,5);
   }
@@ -370,7 +370,7 @@ export function buildIronMill(T,t,api){
   });
   vaporMap.name='Iron mill authored organic condensed steam';const vapMat=new T.Basic({map:vaporMap,transparent:true,depthWrite:false,side:T.double,forceSinglePass:true});
   const vapor=new T.Instances(new T.Plane(1,1),vapMat,9);vapor.name='Iron mill exterior - transfer head condensed steam';t.group.add(vapor);
-  const legacySteam=t.group.children.find(m=>m.name==='Steam plumes'),stackSites=[[mill-18,-118,90],[mill-22,-97,79],[mill-55,60,108],[mill-49,94,92],[mill-39,127,82],[mill,-8,73],[-75,269,83],[-83,-273,91]];
+  const legacySteam=t.group.children.find(m=>m.name==='Steam plumes'),stackSites=[[mill-18,-118,90],[mill-22,-97,79],[mill-55,60,108],[mill-49,94,92],[mill-39,127,82],[mill,-8,73],[-75,269,83],[-83,-273,91],[-178,-270,119],[-160,-283,111],[-143,-292,126],[-202,-245,98],[204,165,90],[228,130,112],[240,88,119],[225,75,109]];
   if(legacySteam){legacySteam.material.map=vaporMap;legacySteam.material.needsUpdate=true;}
   const node=new T.Node(),prior=t.updateScenery??(()=>{}),reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   let clock=0;
@@ -380,7 +380,7 @@ export function buildIronMill(T,t,api){
     // lit material receiver; receiving vertex colors retain spatial falloff.
     const phase=.5+.5*Math.sin(clock*3.15+.3);
     meltmat.color.setRGB(1.0+.14*phase,.83+.10*phase,.72+.13*phase);
-    receiverMat.emissive.setRGB(.062+.033*phase,.014+.010*phase,.002+.004*phase);
+    receiverMat.emissive.setRGB(.18+.08*phase,.041+.028*phase,.006+.006*phase);
     for(let i=0;i<9;i++){
       const q=((clock*.097+i/9)%1+1)%1,a=q*TAU;
       node.position.set(sx-4-9*q+.65*Math.sin(a),31.1+q*17.3,z+4.8*q+Math.sin(i*2.1+a)*.56);

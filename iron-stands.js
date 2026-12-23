@@ -87,7 +87,17 @@ export function buildIronStands(T,t,api){
   const mat=materials(T,art,texture);
   // Use the same verified original human cutouts and modest linear lift as
   // Golden, preserving route-specific baked/sunlit material response.
-  mat.crowd.color.multiplyScalar(1.30);
+  mat.crowd.color.multiplyScalar(1.87);
+  for(const k of ['crowd','deck','seat','nose','roof']){
+    const matl=mat[k];matl.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 ironPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nironPos=position;');
+      shader.fragmentShader='varying vec3 ironPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        float band=cos(.32*(ironPos.x+ironPos.z)+.25*ironPos.y);
+        float lit=.21+.96*pow(max(0.,band),3.);
+        outgoingLight+=diffuseColor.rgb*lit*vec3(1.38,.81,.37);
+        #include <opaque_fragment>`)
+    };matl.customProgramCacheKey=()=>'iron-warm-grandstand';
+  }
   const ranges=[[-114,half-110],[half+110,t.totalLength-114]];
   const step=27/ROWS,rise=17/ROWS,r=rng(8151162);
   const stats={ranges,rows:ROWS,step,rise,atlas:ATLAS,variants:16,aisleWidth:AISLE_WIDTH,aisles:[],seated:0,standing:0,people:[],cells:[],triangles:{},footings:[]};
@@ -168,6 +178,13 @@ export function buildIronStands(T,t,api){
     line(a,b,2,s=>[ground(s,5,-.32),at(s,5,2)],builders.retaining,4);
     line(a,b,2,s=>[at(s,32,19),at(s,32,21)],builders.rear,4);
     line(a,b,2,s=>[at(s,22,23),at(s,34,23)],builders.roof,6);
+    const lamps=builder(T),strip=builder(T);
+    line(a,b,2,s=>[at(s,22,22.61),at(s,22,22.8)],strip);
+    for(let i=a+5;i<b-5;i+=10){
+      line(i,i+4.4,1,s=>[at(s,22,21.81),at(s,22,22.64)],lamps)
+    }
+    lamps.add('Ironworks amber roof lights',mesh,new T.Basic({color:0xffedbf,side:T.double}));
+    strip.add('Ironworks illuminated roof trim',mesh,new T.Basic({color:0xff6122,side:T.double}));
     line(a,b,2,s=>[at(s,22,22.4),at(s,22,23)],builders.rear,4);
     line(a,b,2,s=>[at(s,34,22.65),at(s,34,23)],builders.rear,4);
     // Ground plane beneath all elevated footings. Paving is outside the

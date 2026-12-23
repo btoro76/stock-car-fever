@@ -210,9 +210,13 @@ export function countryside({T,t,roadside,shape,block,canvas,random,pick,clear,v
   // Hero live oaks frame the early coastal descent and the entry to wine country.
   // Their tree-line is deliberately broken up, never a curtain across the Pacific view.
   for(const [s,side,k] of [[92,1,1.34],[166,-1,1.24],[329,-1,1.12],[790,-1,1.18],[1195,1,1.48],[1390,-1,1.28],[2380,1,1.14]])oak(s,side,k,true);
-  for(const side of [-1,1])for(let s=40;s<t.totalLength;s+=58+random()*38){
+  for(const side of [-1,1])for(let s=40;s<t.totalLength;s+=33+random()*19){
     if(side===1&&s<1100)continue;
-    oak(s,side,.72+random()*.59);
+    oak(s,side,.89+random()*.49);
+  }
+  // Broken uphill rows. Leave sea and advertising sightlines open.
+  for(const s of [36,71,132,214,258,364,417,484,581,666,738,841,936,1050,1150,1240,1425,1526,1852,2043,2156,2291,2436,2585]){
+   oak(s,-1,1.34,true);if(s>453)oak(s+17,1,1.25,true)
   }
   // Distant groves break up the golden ridgelines. These lower-detail mesh
   // variants have the same branch structure and cutout oak leaf edges as the
@@ -234,7 +238,7 @@ export function countryside({T,t,roadside,shape,block,canvas,random,pick,clear,v
     scenery.oakFarLeaf={geo:leaf.geometry(),map:leafMap,alphaTest:.42};
     for(const [x,z] of [[-545,-240],[-575,5],[-510,240],[-470,580],[-210,655],[130,680],[470,540],[545,245],[590,-40],[540,-220]]){
       for(let j=0;j<6;j++){
-        const a=j*2.4+rand()*.6,r=18+rand()*44,p=worldGround(x+r*Math.cos(a),z+r*Math.sin(a));
+        const a=j*2.4+rand()*.6,r=18+rand()*61,p=worldGround(x+r*Math.cos(a),z+r*Math.sin(a));
         if(p.y<30||!safe(p,100))continue;
         const k=.68+rand()*.63,yaw=rand()*tau;
         shape('oakFarWood',p,k,k,k,0xad9d83,yaw);shape('oakFarLeaf',p,k,k,k,pick([0xd2d5a0,0xc3d2a5,0xe8e5b9]),yaw);
@@ -432,8 +436,8 @@ export function countryside({T,t,roadside,shape,block,canvas,random,pick,clear,v
   // visible flower banks, not a repeated series of identical prop groups.
   const patch=rng(30793);
   for(const [s,side,d,w] of [[58,-1,6,22],[102,1,5,24],[136,-1,7,24],[181,1,6,30],[236,-1,5.6,26],[274,1,6,27],[322,-1,6,33],[371,1,5,28]]){
-    for(let j=0;j<58;j++){
-      const a=patch()*tau,r=Math.sqrt(patch()),along=s+Math.cos(a)*r*w*.59+2.8*Math.sin(j*2.1),offset=d+Math.sin(a)*r*4.7,k=.54+Math.pow(patch(),1.5)*.91;
+    for(let j=0;j<111;j++){
+      const a=patch()*tau,r=Math.sqrt(patch()),along=s+Math.cos(a)*r*w*.59+2.8*Math.sin(j*2.1),offset=d+Math.sin(a)*r*4.7,k=.86+Math.pow(patch(),1.5)*1.32;
       if(along<0||along>400||offset<2||!clear(along,side))continue;
       const p=ground(along,side,offset);if(!safe(p,1.05))continue;
       const angle=patch()*tau,v=Math.floor(patch()*3),tint=[0xffb130,0xf78122,0xef5720,0xffaa29,0xf56820][Math.floor(patch()*5)];

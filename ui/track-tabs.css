@@ -1,0 +1,82 @@
+/* The two course pickers share the same buttons, route SVGs and keyboard controls.
+   Atlas columns follow the desktop grid. Inset the sample inside each cell. */
+#practice-parkway, #practice-hot-stampede { --scene-y: .45% }
+#practice-iron, #practice-hot-pines { --scene-y: 17.1% }
+#practice-golden, #practice-hot-beach { --scene-y: 33.5% }
+#practice-silver, #practice-hot-redrock { --scene-y: 49.85% }
+#practice-black, #practice-hot-liberty { --scene-y: 66.3% }
+#practice-hot-moonshine, #practice-hot-crown { --scene-y: 82.9% }
+#practice-hot-motor, #practice-hot-glacier { --scene-y: 99.5% }
+:is(#practice-hot-stampede,#practice-hot-pines,#practice-hot-beach,#practice-hot-redrock,
+    #practice-hot-liberty,#practice-hot-crown,#practice-hot-glacier) { --scene-x: 99.5% }
+
+:is([data-view=quick],[data-view=tracks]) #course-grid {
+  & .course {
+    --shape: polygon(2% 0,98.8% 0,100% 12%,98.5% 89%,97.2% 100%,1% 100%,0 90%,1.6% 5%);
+    --chrome: linear-gradient(#efffff,#64cfff 32%,#3881bc 76%,#a5eeff);
+    --panel: linear-gradient(#12346c,#061a43 45%,#03102b);
+    --rim: max(1px,.16cqw);
+    filter: drop-shadow(0 .15cqw .09cqw #000a);
+    outline: none;
+  }
+  & .course::after { inset: var(--rim) }
+  & .course > span::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: var(--rim) var(--rim) var(--rim) 50%;
+    clip-path: polygon(0 0,97.6% 0,100% 12%,97% 89%,94.4% 100%,0 100%);
+    background: url("./track-tabs.png") var(--scene-x,.5%) var(--scene-y) / 202% 730% no-repeat;
+    mask-image: linear-gradient(to right,transparent,#0009 20%,black 42%);
+    pointer-events: none;
+  }
+  /* Keep the alligator clear of the long Blackwater title. */
+  & #practice-black > span::before {
+    transform: scaleX(-1);
+    clip-path: polygon(2.4% 0,100% 0,100% 100%,5.6% 100%,3% 89%,0 12%);
+    mask-image: linear-gradient(to left,transparent,#0009 20%,black 42%);
+  }
+  & .course strong, & .course small {
+    position: relative;
+    text-shadow: 0 .11em .12em #000,0 0 .25em #000,0 0 .36em #00122f;
+    -webkit-text-stroke: .08em #020a1e;
+    paint-order: stroke fill;
+  }
+  & .course .course-outline { filter: drop-shadow(0 .12cqw .1cqw black) }
+  & .course small { font-family: var(--thin); color: white }
+  & .course:focus-visible:not(:hover) { outline: 1px solid #91edff }
+  & .course:hover, &:not(:has(.course:hover)) .course:focus {
+    --chrome: linear-gradient(#fff9a1,#ffdf00 20%,#ff9700 86%,#ffdd10);
+    --rim: max(2px,.31cqw);
+    filter: drop-shadow(0 0 .25cqw #ffa600a8);
+    & small { color: var(--gold) }
+    & i {
+      display: block;
+      position: absolute;
+      right: 2.8%;
+      font-size: 1.6cqw;
+      color: var(--gold);
+      text-shadow: 0 2px 4px #000;
+    }
+  }
+}
+@media (min-width:721px), (orientation:landscape), (pointer:fine) {
+  :is([data-view=quick],[data-view=tracks]) #course-grid .course {
+    & strong { font-size: 2.17cqw }
+    & small { font-size: 1.16cqw }
+  }
+}
+@media (max-width:720px) and (orientation:portrait) and (pointer:coarse) {
+  :is([data-view=quick],[data-view=tracks]) #course-grid .course {
+    & small { font-size: 2.75cqw }
+    & > span::before { mask-image:linear-gradient(to right,transparent,#000b 55%,black) }
+  }
+}
+@media (max-width:720px) and (orientation:portrait) and (pointer:coarse) and (min-aspect-ratio:47/100) {
+  :is([data-view=quick],[data-view=tracks]) #course-grid :is(.course,#practice-black) > span::before {
+    transform: none;
+    left: var(--rim);
+    clip-path: var(--shape);
+    mask-image: linear-gradient(165deg,#0002,#0009);
+  }
+}

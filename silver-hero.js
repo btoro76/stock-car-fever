@@ -54,7 +54,7 @@ export function buildSilverHero({T,t,mesh,canvas,vec,at,stage,beam,block}) {
     p.y=y<-5?3.95:r.pos.y+y;
     return p;
   }
-  const archXYZ=[],archUV=[],archColor=[],archIndex=[],rows=25,M=inner.length;
+  const archXYZ=[],archUV=[],archColor=[],archIndex=[],rows=43,M=inner.length;
   const tubeS=[84,92,100,108,116,124,131];
   function coord(s,j,outside){
     const profile=outside?outer:inner,[xx,yy]=profile[j],edge=Math.abs(j-7)/7;
@@ -87,7 +87,7 @@ export function buildSilverHero({T,t,mesh,canvas,vec,at,stage,beam,block}) {
   // protruding ribs and asymmetric buttresses break up the planar facade.
   // Keep the opening exactly tied to the original inner contour.
   for(const i of [0,rows-1]){
-    const s=82+i*50/(rows-1),front=i===0?-1:1,R=8,offset=archXYZ.length/3;
+    const s=82+i*50/(rows-1),front=i===0?-1:1,R=15,offset=archXYZ.length/3;
     const lobes=[.68,.34,.88,.55,1,.41,.67,.88,.3,.96,.52,1,.37,.78,.66];
     for(let k=0;k<=R;k++){
       const u=k/R,wave=Math.sin(u*Math.PI);
@@ -96,7 +96,7 @@ export function buildSilverHero({T,t,mesh,canvas,vec,at,stage,beam,block}) {
         const depth=wave*(1.8+7.7*lobes[j]+1.9*Math.sin(j*1.5+k*.81));
         p.addScaledVector(r.tangent,front*depth);
         if(j!==0&&j!==M-1)p.y+=wave*(1.45*Math.sin(j*.93+k*1.48)+1.2*Math.cos(j*1.36));
-        archXYZ.push(p.x,p.y,p.z);archUV.push((p.x+p.z*.54)*.03,(p.y+.47*Math.sin(j*.66+k*.56)+.35*Math.sin(p.z*.12))*.043);
+        archXYZ.push(p.x,p.y,p.z+Math.sin(k*Math.PI/R)*(1.3*Math.sin(j*1.17)+.78*Math.sin(j*3.81+k*.71)));archUV.push((p.x+p.z*.54)*.03,(p.y+.47*Math.sin(j*.66+k*.56)+.35*Math.sin(p.z*.12))*.043);
         const n=.73+.17*lobes[j]+.09*Math.sin(k*1.2-j*.75)-.13*Math.cos(j*2.56)*wave;
         archColor.push(n+.085,n-.015,n-.045);
         if(k&&j){const q=offset+k*M+j;archIndex.push(q-M-1,q-M,q,q-M-1,q,q-1);}
@@ -147,7 +147,7 @@ export function buildSilverHero({T,t,mesh,canvas,vec,at,stage,beam,block}) {
       const a=tubePoint(s,j-1),b=tubePoint(s,j);
       beam(a,b,.39,0x412a50);
       const a2=a.clone().addScaledVector(t.sampleAt(s).tangent,-.25),b2=b.clone().addScaledVector(t.sampleAt(s).tangent,-.25);
-      beam(a2,b2,.21,c,true);
+      beam(a2,b2,.38,c,true);
     }
   }
   // Translucent painted irradiance on the asphalt, sampled continuously in
@@ -174,7 +174,7 @@ export function buildSilverHero({T,t,mesh,canvas,vec,at,stage,beam,block}) {
     if(j){const n=j*2;ri.push(n-2,n-1,n+1,n-2,n+1,n);}
   }
   const rg=new Geometry();rg.setAttribute('position',new Attribute(rpos,3));rg.setAttribute('uv',new Attribute(ruv,2));rg.setIndex(ri);rg.computeVertexNormals();
-  const roadGlow=mesh(rg,new Basic({map:spill,transparent:true,opacity:.61,depthWrite:false,side:T.double}));
+  const roadGlow=mesh(rg,new Basic({map:spill,transparent:true,opacity:.77,depthWrite:false,side:T.double}));
   roadGlow.name='Silver neon pavement irradiance';roadGlow.renderOrder=2;
   roadGlow.userData.silverNeonReceivingSurface=true;
 
@@ -192,15 +192,21 @@ export function buildSilverHero({T,t,mesh,canvas,vec,at,stage,beam,block}) {
   });
   const materials={
     silver:new Lit({map:brushed,color:0xffffff,vertexColors:true,side:T.double}),
-    gunmetal:new Lit({map:brushed,color:0x687f9d,vertexColors:true,side:T.double}),
-    pale:new Lit({map:brushed,color:0xf1effa,vertexColors:true,side:T.double}),
+    gunmetal:new Lit({map:brushed,emissive:0x262757,color:0x779eec,vertexColors:true,side:T.double}),
+    pale:new Lit({map:brushed,emissive:0x61498a,color:0xf1effa,vertexColors:true,side:T.double}),
     dark:new Lit({color:0x28334c,vertexColors:true,side:T.double}),
-    red:new Lit({color:0xd32c56,vertexColors:true,side:T.double}),
+    red:new Lit({emissive:0x830d31,color:0xf33e67,vertexColors:true,side:T.double}),
     bronze:new Lit({color:0xc3a065,vertexColors:true,side:T.double}),
     rope:new Lit({color:0xf5d89b,vertexColors:true,side:T.double}),
     plaza:new Lit({map:stone,color:0x9f8d80,vertexColors:true,side:T.double}),
     cactus:new Lit({color:0x3f7a64,vertexColors:true,side:T.double})
   };
+  for(const m of [materials.silver,materials.gunmetal,materials.pale,materials.bronze])m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+ vec3 r=reflect(-normalize(vViewPosition),normal);
+ vec3 neon=mix(vec3(.02,.58,1.),vec3(1.,.021,.28),.5+.5*sin(r.x*8.));
+ outgoingLight*=.66+.52*smoothstep(-.2,.4,r.y);
+ outgoingLight+=neon*(.14+pow(abs(sin(r.z*9.+r.x*3.)),16.)*.89)+vec3(1.,.8,.6)*pow(max(0.,dot(r,normalize(vec3(.6,.45,.62)))),25.)*2.;
+ #include <opaque_fragment>`)};
   const groups={};
   function batch(key){return groups[key]??=( {positions:[],uv:[],index:[],colors:[]} );}
   function rings(key,section,radial=20){

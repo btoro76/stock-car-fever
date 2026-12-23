@@ -1,4 +1,4 @@
-// Stock Car Fever • Slipstream. Shared by the five-track and single-race pages.
+// Stock Car Fever • Slipstream. Shared by the championship and single-race pages.
 globalThis.FeverMenus=(()=>{
   const $=id=>document.getElementById(id);
   const singleRace=document.body.hasAttribute('data-single');
@@ -35,11 +35,36 @@ globalThis.FeverMenus=(()=>{
     <div class="result-row column-titles"><span>Pos</span><span>Driver</span>${key==='history'?'<span>Car</span><span>Team</span>':''}<span id="${key}-heading">Finish time</span></div>
     <div id="${key}-rows"></div></div>`;
   const home=button('season-main','Main Menu','','back');
+  const seasonTableHead='<div class="season-table-head"><span>R</span><span>Circuit</span><span>Laps</span><span>Start → Finish</span><span>Pts</span></div>';
+  const seasonColumn=(label,range,id)=>`<article class="season-column"><h3 class="band">${label}<small>${range}</small></h3>${seasonTableHead}<div class="season-rounds" id="${id}"></div></article>`;
+  const seasonStat=(id,label)=>`<div><span>${label}</span><strong id="your-season-${id}"></strong></div>`;
+  const seasonOverview=`<section id="your-season-overview" aria-label="Season overview">
+    <article class="season-card season-driver"><h2 class="band">Your driver</h2>
+      <div class="season-driver-title"><strong id="your-season-driver-number"></strong><div><h3 id="your-season-driver-name"></h3><p id="your-season-driver-team"></p></div></div>
+      <canvas id="your-season-car" width="880" height="440" role="img"></canvas><p id="your-season-driver-model"></p>
+    </article>
+    <article class="season-card season-standings"><h2 class="band">Championship standings</h2>
+      <div class="season-primary-stats">${seasonStat('position','Position')}${seasonStat('points','Points')}${seasonStat('average','Avg finish')}</div>
+      <div class="season-secondary-stats">${seasonStat('wins','Wins')}${seasonStat('top5','Top 5s')}${seasonStat('top10','Top 10s')}</div>
+    </article>
+    <article class="season-card season-next"><h2 class="band" id="your-season-next-round"></h2>
+      <div class="season-next-body"><h3 id="your-season-next-title"></h3><p id="your-season-next-laps"></p><div id="your-season-next-status"></div></div>
+    </article>
+  </section>
+  <header class="season-calendar-title"><h2>Season schedule</h2><div class="season-progress"><strong id="your-season-progress"></strong><span>Races complete</span><div id="your-season-progress-bar" aria-hidden="true"></div></div></header>
+  <section id="your-season-calendar" aria-label="Complete 21-round race calendar">
+    ${seasonColumn('Regular season','1–8','season-regular-a')}
+    ${seasonColumn('Regular season','9–16','season-regular-b')}
+    <article class="season-column season-playoffs"><h3 class="band">Playoffs<small>17–20</small></h3>${seasonTableHead}<div id="season-playoffs" class="season-rounds"></div>
+      <div class="season-finale"><strong>◆ Championship finale</strong><div id="season-finale"></div></div>
+      <section class="season-highlights"><h3>Your season highlights</h3><p id="your-season-highlight"></p><div id="your-season-trend"></div><p id="your-season-streak"></p></section>
+    </article>
+  </section>`;
   $('title-screen').innerHTML=`<main class="menu landing">
     <div class="title-art"><h1>${logo}</h1></div>
     <div class="launch controls">
       <div class="actions">${button('btn-start',singleRace?'Start Race':'Quick Race','primary')}
-      ${singleRace?'':'<button id="btn-season"><span id="season-label">Season</span><small id="season-subtitle"></small></button>'}</div>
+      ${singleRace?'':'<button id="btn-season"><span id="season-label">Season</span><small id="season-subtitle"></small></button><button id="btn-season-test"><span id="season-test-label">Season Test</span><small id="season-test-subtitle">21 races · 1 lap each</small></button>'}</div>
       <div class="actions utility">${button('btn-track-practice','Track Practice')}${button('btn-garage','Garage')}${button('btn-settings','Settings','','gear')}</div>
     </div>
     <!-- Internal hooks used by the embedded engine. Only Settings exposes the gearbox. -->
@@ -50,7 +75,8 @@ globalThis.FeverMenus=(()=>{
   if(!singleRace)$('season-screen').innerHTML=`<main class="menu" id="season-panel">
     ${head('mode-heading')}
     <div id="season-home" class="controls">
-      <div class="actions">${button('season-continue','Start Qualifying','primary')}${button('season-view','Standings','','podium')}${home}</div>
+      ${seasonOverview}
+      <div class="actions season-actions">${button('season-continue','Continue','primary')}${button('season-view','Standings')}${home}</div>
       <div class="actions secondary">${button('season-track','Track Practice')}${button('season-restart','Restart Season','danger')}</div>
     </div>
     <section id="season-confirm" class="controls hidden">
@@ -60,7 +86,6 @@ globalThis.FeverMenus=(()=>{
     <section id="practice-tracks" class="controls hidden">
      <div id="course-grid">
       <div id="courses"></div>
-      <ul id="planned-courses" aria-label="Unavailable tracks"></ul>
      </div>
      <div class="actions practice-actions">${button('btn-practice','Drift Practice')}${button('practice-back','Main Menu','','back')}</div>
     </section>
@@ -85,7 +110,8 @@ globalThis.FeverMenus=(()=>{
      <div class="result-columns">
       <section class="summary">
         <div class="place"><button class="tag" id="finish-driver" aria-haspopup="dialog"></button>
-          <h3 class="flame" id="finish-position"></h3><p id="result-caption"></p></div>
+          <h3 class="flame" id="finish-position"></h3><p id="result-caption"></p>
+          ${singleRace?'':'<div id="practice-score-result" class="hidden"><div><span>Target</span><strong id="practice-result-target">—</strong></div><div><span id="practice-best-label">Best session</span><strong id="practice-best-score">—</strong></div></div>'}</div>
         <section class="info-box"><h3 class="band" id="stats-heading">Race stats</h3>
          <div class="finish-stats stats"><div class="stat-row"><span>Total time</span><span id="stat-total-time"></span></div>
           <div class="stat-row"><span>Best lap</span><span id="stat-best-lap"></span></div>
@@ -98,7 +124,9 @@ globalThis.FeverMenus=(()=>{
         ${button('race-order','Finish Order')}${button('race-lap-toggle','My Laps')}</div>
        <div id="race-results-panel" class="hidden">${table('race-results')}${pager('race-results')}</div>
        <h3 id="laps-band" class="band">Lap times</h3>
+       ${singleRace?'':'<div id="lap-results-header" class="lap-result-header" aria-hidden="true"><span>LAP</span><span>TIME</span><span>AVG <span class="lap-avg-unit">MPH</span></span><span class="lap-drift-header">DRIFT MS</span><span>WEAR</span><span>DMG</span><span class="lap-score-header">SCORE</span></div>'}
        <ol id="lap-results" aria-label="Completed lap times"></ol>
+       ${singleRace?'':'<div id="lap-pager" hidden>'+pager('lap')+'</div>'}
        <p id="no-laps" hidden>No completed laps</p>
       </div>
      </div>
@@ -111,40 +139,57 @@ globalThis.FeverMenus=(()=>{
   const accents=['#54e7ff','#ff7530','#ffdf14','#ff86de','#77f2be'];
   function raceCard(name,pitch,path,viewBox='0 0 480 256'){
     return `<svg class="course-outline" viewBox="${viewBox}" aria-hidden="true"><path d="${path}"/></svg>
-      <span><strong>${name}</strong><small>${pitch}</small></span>`
+      <span><strong>${name}</strong><small><span class="course-distance"></span>${pitch}</small></span>`
   }
-  function courses(names,hotLaps={}){
-    tracks.forEach(({key,pitch,pts},i)=>{
+  let practiceDistances={},raceDistances={};
+  function courseDistances(view,quickLaps=raceDistances){
+    for(const [key,practice] of Object.entries(practiceDistances)){
+      const node=$('practice-'+key),laps=view==='quick'?quickLaps[key]??raceDistances[key]:practice;
+      if(!node)continue;
+      node.querySelector('.course-distance').textContent=laps+' LAPS · ';
+      node.querySelector('.tag').textContent=laps+' laps';
+    }
+  }
+  const formatTarget=seconds=>{
+    const centis=Math.round(seconds*100);
+    return Math.floor(centis/6000)+':'+String(Math.floor(centis/100)%60).padStart(2,'0')+'.'+String(centis%100).padStart(2,'0');
+  };
+  function practiceScore(state){
+    $('practice-target').textContent=state?formatTarget(state.target):'—';
+    $('practice-total-score').textContent=state?state.total+' / '+state.max:'—';
+    const completed=!!state?.completed;
+    $('finish-panel').classList.toggle('scored-practice-results',completed);
+    $('practice-score-result').classList.toggle('hidden',!completed);
+    if(completed){
+      $('practice-result-target').textContent=formatTarget(state.target);
+      $('practice-best-label').textContent=state.newBest?'New best session':'Best session';
+      $('practice-best-score').textContent=state.best===null?'—':state.best+' / '+state.max;
+    }
+  }
+  function courses(names,hotLaps={},practicePlans={}){
+    raceDistances=Object.fromEntries(Object.entries(names).map(([key,course])=>[key,course.laps]));
+    practiceDistances=Object.fromEntries(Object.entries(names).map(([key,course])=>[key,practicePlans[key]?.laps??course.laps]));
+    function addCourse(key,pitch,path,bounds,stripe){
       const node=document.createElement('button');
-      node.id='practice-'+key;node.className='course';
-      node.style.setProperty('--stripe',accents[i]);
+      node.id='practice-'+key;node.className='course';node.type='button';
+      node.style.setProperty('--stripe',stripe);
       node.style.setProperty('--art',courseArt(key));
+      node.innerHTML=raceCard(names[key].name,pitch,path,bounds)+
+        '<b class="tag">'+names[key].laps+' laps</b><i aria-hidden="true">❯</i>';
+      $('courses').append(node);
+    }
+    tracks.forEach(({key,pitch,pts},i)=>{
       // Use the same measured route and orientation as Track Practice.
       const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
       const x=Math.min(...xs)-14,y=Math.min(...ys)-14;
       const bounds=[x,y,Math.max(...xs)+14-x,Math.max(...ys)+14-y].join(' ');
       const path='M'+pts.map(([a,b])=>Math.round(a)+' '+Math.round(b)).join('L')+'Z';
-      node.innerHTML=raceCard(names[key].name,pitch,path,bounds)+
-        '<b class="tag">'+names[key].laps+' laps</b><i aria-hidden="true">❯</i>';
-      $('courses').append(node)
+      addCourse(key,pitch,path,bounds,accents[i]);
     });
-    const planned=$('planned-courses'),previews=Object.values(hotLaps);
-    if(previews.length)planned.setAttribute('aria-label','Solo hot laps');
-    for(const {name,pitch,path} of plannedCourses){
-      const preview=previews.find(p=>p.name===name);
-      const row=document.createElement('li');
-      const tile=preview?document.createElement('button'):row;
-      if(preview){
-        row.className='solo-preview';
-        tile.id='practice-'+preview.key;
-        tile.type='button';
-        tile.setAttribute('aria-label',name+' · Hot laps');
-        row.append(tile);
-      }
-      tile.className='course';
-      tile.innerHTML=raceCard(name,pitch,path);
-      planned.append(row);
-    }
+    Object.values(hotLaps).forEach(({key,pitch,path},i)=>{
+      addCourse(key,pitch,path,'0 0 480 256',accents[i%accents.length]);
+    });
+    courseDistances('tracks');
   }
   let selected=0,route;
   function segment(n){
@@ -167,7 +212,8 @@ globalThis.FeverMenus=(()=>{
   }
   function overview(key,course){
     route=tracks[idOf(key)];
-    banner('mode-heading','Track Guide',{course:key,name:course.name});
+    const context=Number.isFinite(course.target)?course.laps+' LAPS · TARGET '+formatTarget(course.target):'';
+    banner('mode-heading','Track Guide',{course:key,name:course.name,context});
     const {x,y,w,h}=practiceGuide.map;
     const cv=$('guide-map');
     $('guide-pins').replaceChildren();$('guide-list').replaceChildren();
@@ -199,7 +245,137 @@ globalThis.FeverMenus=(()=>{
     $(id).replaceChildren(...items)
   }
 
+  function renderSeasonOverview(game,{rounds,completed,standing,average,top5,top10,next,streak,finalTitle,testMode=false}){
+    const player=game.field.at(-1);
+    const write=(id,value)=>{$('your-season-'+id).textContent=value};
+    write('driver-number',player.number);write('driver-name',player.name);
+    write('driver-team',player.team.name+' · '+player.mark);
+    write('driver-model',player.team.model+' '+player.team.make);
+    const portrait=$('your-season-car');
+    if(!portrait.dataset.drawn){
+      portrait.setAttribute('aria-label','#'+player.number+' '+player.car);
+      carPortrait(game,player,portrait,[9.26,1.55,-.01],.65);
+      portrait.dataset.drawn='true';
+    }
+    const position=$('your-season-position');
+    position.textContent=standing?standing.rank:'—';
+    if(standing){const total=document.createElement('small');total.textContent='/40';position.append(total)}
+    write('points',standing?.points??0);write('average',average===null?'—':average.toFixed(1));
+    write('wins',standing?.wins??0);write('top5',top5);write('top10',top10);
+    write('progress',completed+' / '+rounds.length);
+    const progress=$('your-season-progress-bar');
+    progress.replaceChildren(...rounds.map((r,index)=>{
+      const mark=document.createElement('i');
+      mark.className=index<completed?'complete':index===completed?'next-step':'';
+      return mark;
+    }));
+    write('next-round',next?'Next · '+next.label:'Season complete');
+    write('next-title',next?.name??finalTitle);
+    write('next-laps',next?next.laps+(next.laps===1?' lap · ':' laps · ')+next.phase:'All '+rounds.length+' races complete');
+    write('next-status',next?next.status:'Final standings');
+    const card=$('your-season-next-title').closest('article');
+    card.style.setProperty('--season-course',courseArt(next?.track??rounds.at(-1).track));
+    for(const [id,start,end] of [['season-regular-a',0,8],['season-regular-b',8,16],['season-playoffs',16,20],['season-finale',20,21]]){
+      $(id).replaceChildren(...rounds.slice(start,end).map((r,index)=>{
+        const number=start+index+1, row=document.createElement('div');
+        row.className='season-round'+(r.finish!==null?' finished':'')+(r.finish===1?' winner':'')+(r.dnf?' dnf':'')+(number===completed+1?' current':'');
+        const result=r.finish!==null?(r.grid??'—')+' → '+(r.dnf?'DNF':r.finish):number===completed+1?(r.grid?'P'+r.grid:'NEXT'):'—';
+        for(const [cls,value] of [['number',String(number).padStart(2,'0')],['track',r.name],['laps',r.laps],['result',result],['points',r.points??'—']]){
+          const cell=document.createElement('span');cell.className=cls;cell.textContent=value;
+          if(cls==='track')cell.title=r.name;
+          row.append(cell);
+        }
+        if(number===completed+1)row.setAttribute('aria-current','step');
+        return row;
+      }));
+    }
+    const last=rounds[completed-1],recent=rounds.slice(Math.max(0,completed-5),completed);
+    write('highlight',last?'Last race · '+last.name+' · '+(last.grid??'—')+' → '+(last.dnf?'DNF':last.finish):'Season begins at '+rounds[0].name);
+    const trend=$('your-season-trend');
+    trend.setAttribute('aria-label',recent.length?'Last '+recent.length+' finishes: '+recent.map(r=>r.dnf?'DNF':r.finish).join(', '):'No races completed');
+    trend.replaceChildren(...recent.map(r=>{
+      const column=document.createElement('div'),label=document.createElement('span'),bar=document.createElement('b');
+      label.textContent=r.dnf?'DNF':r.finish;bar.style.setProperty('--height',Math.round(12+(40-r.finish)*1.72)+'%');
+      column.append(label,bar);return column;
+    }));
+    if(!recent.length)trend.textContent='No races completed';
+    write('streak',streak>1?streak+' straight top-10 finishes':last?'Championship progress · '+completed+' of '+rounds.length:testMode?'Start the opening test race':'Qualify for the opening round');
+  }
+
   const focus=id=>$(id)?.focus({preventScroll:true});
+  function installPitCall(){
+    const dialog=document.createElement('dialog');
+    dialog.className='fever';dialog.id='pit-call';
+    dialog.setAttribute('aria-labelledby','pit-call-title');
+    dialog.setAttribute('aria-describedby','pit-course pit-stats');
+    dialog.innerHTML=`<section class="menu">
+      <header class="banner">
+        <h2 id="pit-call-title" data-text="Pit Call">
+          <svg viewBox="0 0 96 82" aria-hidden="true">
+            <defs><linearGradient id="pit-yellow"><stop stop-color="#fff28a"/><stop offset=".29" stop-color="#ffcd00"/><stop offset=".61" stop-color="#f59703"/><stop offset=".75" stop-color="#fff069"/><stop offset="1" stop-color="#ffd300"/></linearGradient></defs>
+            <path d="M4 78 23 5" stroke="#061431" stroke-width="9"/><path d="M4 78 23 5" stroke="#d5edff" stroke-width="5"/>
+            <path d="M23 6C46 -2 58 23 94 7L78 62C49 78 31 49 9 62Z" fill="url(#pit-yellow)" stroke="#061431" stroke-width="3"/>
+          </svg><span>Pit Call</span>
+        </h2>
+        <div class="pit-pace"><b class="tag">Caution</b><strong id="pit-speed"></strong></div>
+      </header>
+      <div class="controls">
+        <h3 id="pit-course"></h3>
+        <div id="pit-stats">
+          <div>Position<strong id="pit-position"></strong></div>
+          <div>Tire wear<strong id="pit-wear"></strong></div>
+          <div>Laps left<strong id="pit-left"></strong></div>
+        </div>
+        <div class="actions">
+          <button id="pit-stay" type="button" autofocus>Stay Out<small></small></button>
+          <button id="pit-tires" type="button" class="primary">Pit · 4 Tires<small></small></button>
+        </div>
+      </div>
+    </section>`;
+    document.body.append(dialog);
+    const stay=$('pit-stay'),tires=$('pit-tires');
+    let confirm=null;
+    function close(){
+      confirm=null;
+      if(dialog.open)dialog.close();
+    }
+    function choose(stop){
+      if(!dialog.open||!confirm)return;
+      const apply=confirm;
+      close();
+      apply(stop);
+    }
+    function show({course,position,wear,speed,remaining,pit},callback){
+      $('pit-course').textContent=course;
+      $('pit-position').textContent='P'+position;
+      $('pit-wear').textContent=wear+'%';
+      $('pit-left').textContent=remaining;
+      $('pit-speed').textContent=speed;
+      stay.querySelector('small').textContent='Restart P'+position;
+      tires.querySelector('small').textContent='Restart P'+pit;
+      confirm=callback;
+      dialog.showModal();stay.focus();
+    }
+    stay.onclick=()=>choose(false);
+    tires.onclick=()=>choose(true);
+    dialog.oncancel=e=>e.preventDefault();
+    dialog.onkeydown=e=>{
+      e.stopPropagation();
+      if(e.key.startsWith('Arrow')){
+        e.preventDefault();
+        if(!e.repeat)(e.key==='ArrowLeft'||e.key==='ArrowUp'?stay:tires).focus();
+      }
+      if(e.repeat&&(e.key==='Enter'||e.code==='Space'))e.preventDefault();
+    };
+    function pad(p){
+      if(!dialog.open)return false;
+      if(p.pressed(14)||p.pressed(12))stay.focus();
+      else if(p.pressed(15)||p.pressed(13))tires.focus();
+      else if(p.pressed(0)||p.pressed(9))choose(document.activeElement===tires);
+      return true;
+    }
+    return {show,close,pad,get open(){return dialog.open}};
+  }
   function move(scope,step){
     const list=[...scope.querySelectorAll('button:not([disabled]),a[href],input')].filter(b=>b.tabIndex>=0&&b.getClientRects().length);
     const idx=list.indexOf(document.activeElement);
@@ -229,6 +405,14 @@ globalThis.FeverMenus=(()=>{
       const credits=index===tabs.length-1;
       page.dataset.layout=credits?'credits':index===0?'pad':'keys';
       if(credits){
+        const liner=page.querySelector('.liner');
+        if(liner){
+          liner.innerHTML=`${logo}<div class="music-credits-copy"><small>Race soundtrack</small><h3>Circuit Sessions</h3>
+            <p>Fourteen circuit themes. Looped for the race and faded at the finish.</p>
+            <a href="./assets/music/Credits.txt" target="_blank" rel="noopener noreferrer">Music and recording credits ↗</a>
+            <small>Fallback soundtrack</small><p>Ready Aim Fire · <a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500002" target="_blank" rel="noopener noreferrer">Kevin MacLeod ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 ↗</a></p>
+            <small>Race announcer</small><p>Kokoro-82M · Michael</p></div>`;
+        }
         const record=page.querySelector('.record');
         if(record)record.outerHTML=logo;
         return
@@ -250,9 +434,9 @@ globalThis.FeverMenus=(()=>{
       if(helpOpen){
         banner('pit-heading','Help & Credits');pit.showPage(pit.current);tabs[pit.current].focus();return
       }
-      const {mode='Race',key='parkway',name='360 Parkway',round}=game.season?.session()||{};
+      const {mode='Race',key='parkway',name='360 Parkway',roundLabel}=game.season?.session()||{};
       const drill=game.practice;
-      const tag=round?'Round '+round+' / 5':!drill&&!singleRace&&mode==='Race'?'Quick Race':'';
+      const tag=roundLabel||(!drill&&!singleRace&&mode==='Race'?'Quick Race':'');
       banner('pit-heading',drill?'Drift Practice Paused':mode+' Paused',{hero:true,course:key,name,tag});
       restart.textContent=drill?'Retry Corner':'Restart '+mode;
       exit.innerHTML=icon('back')+(game.season?.exitLabel()||'Main Menu');
@@ -291,7 +475,8 @@ globalThis.FeverMenus=(()=>{
     $('finish-driver').onclick=()=>profiles.show(player.id);
     const garage=FeverGarage(game,{head,banner,button,move,profiles});
     $('btn-garage').onclick=garage.show;
-    game.menuInput=p=>profiles.pad(p)||garage.pad(p);
+    const pitCall=singleRace?null:installPitCall();
+    game.menuInput=p=>pitCall?.pad(p)||profiles.pad(p)||garage.pad(p);
     const menu=()=>game.phase==='finished'?$('finish-screen'):game.phase==='title'?
       ($('season-screen')&&!$('season-screen').classList.contains('hidden')?$('season-screen'):$('title-screen')):null;
     const isGuide=()=>game.season?.view==='guide';
@@ -301,13 +486,15 @@ globalThis.FeverMenus=(()=>{
     }
     function horizontal(dir){
       if(isGuide()){selectSegment(selected+dir);return}
-      const prefix=game.season?.view==='history'?'history':game.phase==='finished'?'race-results':null;
+      const prefix=game.season?.view==='history'?'history':game.phase==='finished'?
+        ($('lap-pager')?.hidden===false?'lap':'race-results'):null;
       const pager=prefix&&$(prefix+(dir<0?'-prev':'-next'));
       if(pager?.getClientRects().length){pager.click();return}
       move(menu(),dir)
     }
     // Handle menu gestures before the embedded title shortcuts can change transmission or units.
     document.addEventListener('keydown',e=>{
+      if(pitCall?.open)return;
       if(profiles.open){profiles.key(e);return}
       if(garage.open){garage.key(e);return}
       const root=menu();
@@ -317,7 +504,7 @@ globalThis.FeverMenus=(()=>{
       if(e.repeat&&!e.code.startsWith('Arrow')){e.preventDefault();return}
       if(e.code==='Escape'){e.preventDefault();back();return}
       if(root===$('title-screen')){
-        const hotkey={KeyD:'btn-track-practice',KeyG:'btn-garage',KeyS:'btn-settings',KeyQ:'btn-season'}[e.code];
+        const hotkey={KeyD:'btn-track-practice',KeyG:'btn-garage',KeyS:'btn-settings',KeyQ:'btn-season',KeyT:'btn-season-test'}[e.code];
         if(hotkey&&$(hotkey)){e.preventDefault();$(hotkey).click();return}
       }
       if(game.season?.view==='tracks'&&e.code==='KeyD'){e.preventDefault();$('btn-practice').click();return}
@@ -354,14 +541,14 @@ globalThis.FeverMenus=(()=>{
       }
       return true
     }
-    game.menus={courses,banner,focus,overview,stats,pad,head,profile:profiles.show,pause:open=>pauseMenu(game,open)};
+    game.menus={courses,courseDistances,practiceScore,banner,focus,overview,stats,pad,head,pitCall,seasonOverview:data=>renderSeasonOverview(game,data),profile:profiles.show,pause:open=>pauseMenu(game,open)};
     // Both the results camera and immediate finishes reveal this same container.
     function sync(){
       const root=menu();
       $('game-canvas').setAttribute('aria-hidden',String(!!root));
       if(root===$('finish-screen')&&!root.classList.contains('hidden')){
         $('no-laps').hidden=!!$('lap-results').childElementCount;
-        $('lap-results').style.setProperty('--rows',Math.max(1,Math.ceil($('lap-results').childElementCount/2)));
+        $('lap-results').style.setProperty('--rows',Math.min(6,Math.max(1,Math.ceil($('lap-results').childElementCount/2))));
         focus('btn-restart')
       }else if(root===$('title-screen'))focus('btn-start')
     }

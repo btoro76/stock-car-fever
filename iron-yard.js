@@ -499,6 +499,23 @@ export function buildIronYard(T,t,api){
   }
   function coilBay(s,d,two=false,scale=1){
     workBay('braced rolled-steel shipment',s,d,two?2.55:1.8,two?4.35:2.45,({axis,cross,q,B})=>{
+      if(two){
+       const lift=s>640&&s<730?11:1;
+       for(const a of [-1,1]){
+        for(const b of [-1,1]){
+         B('painted',0xf48a19,2.22*a,5+lift*.5,4*b,.42,10+lift,.48);
+         B('steel',0x59372a,2.22*a,.54,4*b,.66,1,.7);
+         beam('steel',0x8c4e22,q(2.22*a,6+lift,4*b),q(2.22*a,9+lift,2*b),.32);
+         for(let i=0;i<4;i++)B('painted',0xffd631,2.22*a,1.2+i*.44,4*b,.47,.21,.51)
+        }
+        B('painted',0xffa619,2.22*a,9.5+lift,0,.52,1,8.6);
+        B('steel',0x452e2e,0,10+lift,4*a,5,.42,.55);
+        B('steel',0x572716,.28*a,8+.5*lift,1.85,.08,3+lift,.08)
+       }
+       B('painted',0xe8610b,0,9.9+lift,1.85,5.1,1,.88);
+       B('steel',0x453425,0,9+lift,1.85,1.4,1,1.2);
+       B('painted',0xffb511,0,6.5,1.85,.85,.65,.48);
+      }
       const count=two?2:1;
       for(let j=0;j<count;j++){
         const z=two?(j?1.9:-1.9):0,R=(j?1.25:1.53)*scale,L=(j?2.8:3.25)*scale;
@@ -578,7 +595,7 @@ export function buildIronYard(T,t,api){
   explicitZone='inner-north';
   ribbon('north bank industrial inspection lane',156,396);
   for(const [s,d,type] of [[169,5.6,'p'],[187,5.7,'c'],[207,4.9,'p'],[224,5.3,'v'],[240,5.0,'p'],
-    [252,5.1,'c2'],[265,5.55,'p'],[279,5.25,'c'],[292,5.45,'v'],[306,5.2,'p'],[321,5.4,'c'],[338,5.7,'p'],[356,5.35,'v'],[374,5.4,'c']]){
+    [252,5.1,'c2'],[265,5.55,'p'],[279,5.25,'c2'],[292,5.45,'v'],[306,5.2,'p'],[321,5.4,'c'],[338,5.7,'p'],[356,5.35,'v'],[374,5.4,'c']]){
     if(type==='p')pipeBay(s,d);else if(type==='v')valveBay(s,d);else coilBay(s,d,type==='c2');
   }
   explicitZone='inner-south';
@@ -715,8 +732,8 @@ export function buildIronYard(T,t,api){
   ribbon('south entry inspection apron',636,720,14.35);
   maintenancePallet(655.0,6.8,true);
   repairShelter(673.5,7.8);
-  maintenancePallet(687.5,7.3,true);
-  maintenancePallet(704.0,5.75,false);
+  coilBay(687.5,7.3,true);
+  coilBay(704.0,5.75,true);
   explicitZone=null;
   info.edgeRev2=edgeStats;
   info.entryRev3=entryStats;

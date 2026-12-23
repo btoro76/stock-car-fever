@@ -236,7 +236,7 @@ export function buildSilverDesert({T,t,roadside,stage,mesh,canvas,clear,length})
   });
   // Irregular groups of palms. Tall crowns with enough spread to recognize from Chase Cam.
   let cp=0,cc=0,cs=0;
-  for(let s=186;s<length-125;s+=25+r()*19){
+  for(let s=186;s<length-125;s+=8+r()*11){
     const side=r()>.38?-1:1,off=side>0?40+r()*18:38+r()*25,h=10.5+r()*9,spread=5+r()*3,rad=spread+4,p=roadside(s,side*off);
     if(!allowed(s,side,off,p,rad,'palm'))continue;
     addUsed(p,rad);palm(p.x,p.z,h,spread,88421+(cp++)*91);
@@ -325,7 +325,7 @@ export function buildSilverDesert({T,t,roadside,stage,mesh,canvas,clear,length})
     }
     // Closely packed but irregular tall palms establish the oasis theme
     // at each resort and create a readable silhouette above high banking.
-    for(const side of [-1,1])for(let s=side<0?8:183;s<length-87;s+=13+r()*13){
+    for(const side of [-1,1])for(let s=side<0?8:183;s<length-87;s+=9+r()*10){
       if(side<0&&s>75&&s<146)continue;
       let off=(side===1?35:32)+r()*22,h=15+r()*12,wide=5.6+r()*2.7,rad=wide+2.5,p=roadside(s,side*off);
       if(!safeExtra(s,side,off,p,rad))continue;
@@ -354,6 +354,7 @@ export function buildSilverDesert({T,t,roadside,stage,mesh,canvas,clear,length})
   // Run after the base landscape so its seeded layout is unaffected elsewhere.
   const boulevard=[];
   const avenuePlan=[
+    ...[237,259,286,320,351,389,411,457,498,532,576,618,644,681,714,755,787,1199,1230,1289,1325,1351,1383,1414,1466,1498,1534,1585,1611].flatMap(s=>[[1,s],[-1,s+9]]),
     [-1,855],[-1,878],[-1,900],[-1,975],[-1,997],[-1,1021],
     [-1,1097],[-1,1119],[-1,1142],[-1,1165],
     [ 1,854],[ 1,876],[ 1,900],[ 1,923],[ 1,947],[ 1,969],
@@ -388,11 +389,11 @@ export function buildSilverDesert({T,t,roadside,stage,mesh,canvas,clear,length})
       if(adPos.some(([a,b])=>b===side&&Math.abs(a-s)<35))continue;
       // Dust Bowl pylon and the wheel get open pedestrian/visual approaches.
       if(side===1&&(Math.abs(s-811)<36||Math.abs(s-1020)<42))continue;
-      for(const off of [32,35,38,41]){
+      for(const off of [24,27,30,33,36,39,42]){
         const p=roadside(s,side*off);
         if(nearest(p.x,p.z)<t.wallOffset+crown+3.5)continue;
         if(used.some(o=>Math.hypot(p.x-o.x,p.z-o.z)<4.8+o.r*.8))continue;
-        if(boulevard.some(o=>Math.hypot(p.x-o.x,p.z-o.z)<17.5))continue;
+        if(boulevard.some(o=>Math.hypot(p.x-o.x,p.z-o.z)<14.1))continue;
         found={s,side,off,x:p.x,z:p.z,h,spread:wide,crown,clearance:nearest(p.x,p.z)-t.wallOffset-crown};break;
       }
       if(found)break;
@@ -400,6 +401,33 @@ export function buildSilverDesert({T,t,roadside,stage,mesh,canvas,clear,length})
     if(!found)continue;
     plantingBed(found.x,found.z,seed);palm(found.x,found.z,h,wide,seed);cp++;
     boulevard.push(found);addUsed(found,crown);
+  }
+  for(let s=1083;s<=1590;s+=17){
+    if(adPos.some(([a,b])=>b===1&&Math.abs(a-s)<27))continue;
+    const p=roadside(s,32);
+    if(nearest(p.x,p.z)<t.wallOffset+16||boulevard.some(o=>Math.hypot(p.x-o.x,p.z-o.z)<10))continue;
+    plantingBed(p.x,p.z,1481+s);palm(p.x,p.z,24+6*Math.sin(s),6.2,8141+s);cp++
+  }
+  const bulbs=[],posts=[],copper=new T.Node();
+  for(const [start,end,side] of [[1080,1120,1],[1150,1270,1],[1350,1410,-1],[1449,1569,-1],[460,605,-1],[675,770,1]]){
+   for(let s=start;s<=end;s+=10){
+    const p=roadside(s,side*23);
+    if(nearest(p.x,p.z)<t.wallOffset+6)continue;
+    copper.position.set(p.x,gY+3.7,p.z);copper.scale.set(.115,7.4,.115);copper.updateMatrix();posts.push(copper.matrix.clone());
+    for(let j=0;j<12;j++){
+     const f=j/12,pos=roadside(s+10*f,side*23);
+     if(s<end){
+      copper.position.set(pos.x,gY+7.39-5.8*f*(1-f),pos.z);copper.scale.setScalar(.185);copper.updateMatrix();bulbs.push(copper.matrix.clone())
+     }
+     const a=j*2.4,r=1.8+(j%3)*.39;
+     agave(p.x+Math.sin(a)*r,p.z+Math.cos(a)*r,.95+(j%4)*.31,1247+j+s);
+     copper.position.set(p.x+Math.sin(a)*r,gY+1.5,p.z+Math.cos(a)*r);copper.scale.setScalar(.15);copper.updateMatrix();bulbs.push(copper.matrix.clone())
+    }
+   }
+  }
+  for(const list of [bulbs,posts]){
+   const lights=new T.Instances(list===bulbs?new T.Sphere(1,6,5):new T.Cylinder(1,1,1,7),new T.Basic({color:list===bulbs?0xffeb86:0x472141}),list.length);
+   list.forEach((m,i)=>lights.setMatrixAt(i,m));t.group.add(lights)
   }
   // Batch into local culling cells; no individual draw call per pebble, leaf or cactus rib.
   for(const b of cells.values()){

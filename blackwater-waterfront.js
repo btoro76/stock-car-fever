@@ -158,6 +158,11 @@ function buildSite(api,s,d,side,name,atlas,ref){
     }
     if(porch){
       tile([[a-.6,top-.5,f],[a-.9,top-2.0,f-3.6],[b+.9,top-2.0,f-3.6],[b+.6,top-.5,f]],roof,1,Math.ceil(w/4));
+      for(let n=0;n<19;n++){
+       let xx=a+w*n/18,yy=top-2.24-.54*Math.abs(Math.sin(n*Math.PI/6));
+       if(n)girder([xx-w/18,top-2.24-.54*Math.abs(Math.sin((n-1)*Math.PI/6)),f-3.75],[xx,yy,f-3.75],.036,K.pile);
+       part([[xx-.18,yy,f-3.76],[xx+.18,yy,f-3.76],[xx+.18,yy-.42,f-3.76],[xx-.18,yy-.42,f-3.76]],K.glass,1,true);
+      }
       for(const xx of [a+.3,x,b-.3])box(xx-.16,xx+.16,base,top-2.0,f-3.25,f-2.94,K.raw);
       girder([a-.9,top-2,f-3.58],[b+.9,top-2,f-3.58],.18,K.cream)
     }
@@ -191,7 +196,7 @@ function buildSite(api,s,d,side,name,atlas,ref){
     girder([x-width*.4,.81,z-length*.42],[x-width*.4-2.2,3.04,z-length*.42-3],.048,K.rope,5)
   }
   function finish(){
-    function mat(pos,tex,col,lit){const geo=new T.Geometry();geo.setAttribute('position',new T.Attribute(pos,3));geo.setAttribute('uv',new T.Attribute(tex,2));if(col)geo.setAttribute('color',new T.Attribute(col,3));if(!lit)geo.computeVertexNormals();const m=mesh(geo,lit?new T.Basic({map:atlas,side:T.double}):new T.Lit({map:atlas,vertexColors:true,side:T.double}));m.castShadow=false;m.name=name+(lit?' - lit windows':' - weathered cabins and docks');return m}
+    function mat(pos,tex,col,lit){const geo=new T.Geometry();geo.setAttribute('position',new T.Attribute(pos,3));geo.setAttribute('uv',new T.Attribute(tex,2));if(col)geo.setAttribute('color',new T.Attribute(col,3));if(!lit)geo.computeVertexNormals();const m=mesh(geo,lit?new T.Basic({map:atlas,color:new T.Color(2.4,1.73,1.18),side:T.double}):new T.Lit({map:atlas,vertexColors:true,side:T.double}));m.castShadow=false;m.name=name+(lit?' - lit windows':' - weathered cabins and docks');return m}
     if(a.length)mat(a,uv,c,false);if(em.length)mat(em,euv,null,true)
   }
   return {world,qd,tile,box,tube,girder,lamp,deck,railing,sign,cabin,crate,barrel,boat,finish}
@@ -208,6 +213,18 @@ export function buildBlackwaterWaterfront(api){
   // A weathered waterfront main street, each a different silhouette,
   // roof, cabin/pier relationship, boat type and signed commercial activity.
   const camps=[
+    [2101,77,'Levee Hall','MUSIC & DANCING',K.red,K.roof,'#a23c21',33,18,13,'club'],
+    [2215,67,'French Landing','STEAMBOAT INN',K.cream,K.rustroof,'#09634d',42,18,20,'club'],
+    [118,-58,'River Queen','CAFE & ROOMS',K.red,K.roof,'#96351b',33,16,15,'club'],
+    [610,-52,'Turtle Creek','GUMBO HOUSE',K.cream,K.rustroof,'#ab4013',26,15,12,'club'],
+    [753,-59,'Bayou Belle','STEAMER WHARF',K.green,K.roof,'#852717',30,14,14,'tour'],
+    [2260,-54,'Red Drum','FISH FRY',K.red,K.rustroof,'#106952',34,16,13,'market'],
+    [2360,-68,'Delta Queen','RIVER HOTEL',K.cream,K.roof,'#a13225',36,16,18,'club'],
+    [2820,-52,'Cane Mill','SUGAR & SPICE',K.green,K.rustroof,'#9a3822',28,13,15,'market'],
+    [497,-54,'Heron Point','CANOE RENTAL',K.cream,K.rustroof,'#7e3828',25,14,10,'tour'],
+    [872,-55,'Moss Landing','SMOKEHOUSE',K.red,K.roof,'#256053',29,15,11,'club'],
+    [2133,-63,'Pelican Pier','RIVER TOURS',K.green,K.roof,'#68452c',27,16,14,'tour'],
+    [2730,-56,'Delta Market','OYSTERS',K.red,K.rustroof,'#226456',30,16,10,'market'],
     [307,-58,'Gator Glide Landing','AIRBOAT TOURS',K.red,K.roof,'#285d4d',26,15,9.3,'tour'],
     [683,-60,'Cypress Bend','BAIT & TACKLE',K.green,K.rustroof,'#345946',22,13,8,'tackle'],
     [1220,-59,'Bayou Fish Market','FRESH CATCH DAILY',K.cream,K.roof,'#773b2a',31,17,8.1,'market'],
@@ -254,8 +271,8 @@ export function buildBlackwaterWaterfront(api){
   }
   // Oversized recognizable water tower; cream riveted shell, tapered and
   // braced steel legs, ring catwalk, ladder, tank seam and roof ventilation.
-  {
-    const o=site(1710,71,'Bayou Water Tower'),legs=6,R=12;
+  for(const [station,offset] of [[1710,71],[2156,82]]){
+    const o=site(station,offset,'Bayou Water Tower'),legs=6,R=12;
     o.deck(-15,15,-16,16);
     for(let i=0;i<legs;i++){
       const a=TAU*i/legs,b=TAU*(i+1)/legs;
